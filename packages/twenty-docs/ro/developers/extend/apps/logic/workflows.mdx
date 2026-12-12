@@ -5,7 +5,7 @@ description: Includeți fluxuri de lucru gata făcute în aplicația dvs.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Definiți un flux de lucru
+## Definiți un flux de lucru {#define-a-workflow}
 
 Aplicațiile pot include fluxuri de lucru. Fiecare apel `defineWorkflow()` descrie un flux de lucru: un declanșator și pașii pe care îi execută. La instalare, Twenty îl creează ca flux de lucru activ în spațiul de lucru, gata de rulare.
 
@@ -74,7 +74,7 @@ Puncte cheie:
 * Compilarea validează întreaga definiție: tipurile de declanșatoare sau pași neacceptate, legăturile de pași defecte și referințele la pași necunoscuți o fac să eșueze.
 * `isSystem` (opțional, implicit `false`) ascunde fluxul de lucru din listele care omit fluxurile de lucru de sistem. Modifică doar ceea ce este afișat.
 
-## Referirea la alte entități
+## Referirea la alte entități {#referencing-other-entities}
 
 Pașii și declanșatoarele indică metadate prin identificator universal, niciodată prin nume sau id:
 
@@ -84,7 +84,7 @@ Pașii și declanșatoarele indică metadate prin identificator universal, nicio
 
 O referință pe care Twenty nu o poate rezolva face instalarea să eșueze.
 
-## Declanșatoare
+## Declanșatoare {#triggers}
 
 | Tip              | Se execută când                                  | Setări                                                                                                                                                                                   |
 | ---------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,7 +99,7 @@ Fiecare declanșator acceptă, de asemenea, opțional `name`, `position` și `ou
 
 Un flux de lucru webhook ascultă la `https://\<your-twenty-domain>/webhooks/workflows/\<workspaceId>/\<workflowId>`, unde `workflowId` este id-ul fluxului de lucru instalat. Corpul cererii este disponibil ca `{{trigger.\<path>}}`.
 
-## Pași
+## Pași {#steps}
 
 Fluxurile de lucru ale aplicației acceptă aceste tipuri de pași: `LOGIC_FUNCTION`, `CODE`, `AI_AGENT`, `HTTP_REQUEST`, `CLASSIFY`, `CREATE_RECORD`, `UPDATE_RECORD`, `UPSERT_RECORD`, `DELETE_RECORD`, `FIND_RECORDS`, `PICK_RECORD`, `FILTER`, `IF_ELSE`, `ITERATOR`, `FORM`, `DELAY`, `WAIT_FOR_EVENT`, `SEND_EMAIL`, `DRAFT_EMAIL`, `CREATE_CALENDAR_EVENT`, `SEND_CHAT_MESSAGE` și `EMPTY`.
 
@@ -139,13 +139,13 @@ Intrările lor corespund pașilor din [constructorul de fluxuri de lucru](/ro/us
   Setează exact unul dintre cele două.
 * `SEND_CHAT_MESSAGE` publică în căsuța de primire a unui membru al spațiului de lucru, setată cu `workspaceMemberId`. ID-urile membrilor sunt, de asemenea, locale pentru fiecare spațiu de lucru, astfel încât o aplicație transmite o variabilă, cum ar fi `{{trigger.properties.after.assigneeId}}`. Membrii menționați în `text`-ul său, cum ar fi cei din corpul unei note transmis ca `{{trigger.properties.after.bodyV2.markdown}}`, sunt notificați, la fel ca în cazul [mesajelor din căsuța de primire](/ro/developers/extend/apps/logic/inbox#mentions-and-record-references).
 
-## După instalare
+## După instalare {#after-install}
 
 * Fluxul de lucru devine activ imediat ce aplicația este instalată, iar execuțiile sale apar împreună cu celelalte execuții de fluxuri de lucru ale spațiului de lucru.
 * Instalarea unei versiuni noi a aplicației actualizează fluxul de lucru pe loc.
 * Utilizatorii nu pot edita un flux de lucru instalat. Pentru a personaliza unul, îl duplică: copia le aparține pentru editare.
 
-## Fluxurile de lucru ale aplicației personalizate a spațiului de lucru
+## Fluxurile de lucru ale aplicației personalizate a spațiului de lucru {#workflows-of-the-workspace-custom-application}
 
 Aplicația personalizată a spațiului de lucru deține fluxurile de lucru create în constructorul de fluxuri de lucru, iar codul este la fel de autoritar pentru acestea ca și constructorul:
 
