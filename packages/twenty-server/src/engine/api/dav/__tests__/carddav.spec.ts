@@ -1,0 +1,432 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { type Server } from 'node:http';
+import { type AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import express from 'express';
+import { createDAVClient } from 'tsdav';
+import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+
+import { createCardDavRouter } from 'src/engine/api/dav/carddav-router';
+import { type DavMember } from 'src/engine/api/dav/dav-auth';
+import { createPeopleBook } from 'src/engine/api/dav/people-book';
+import { type CardPerson, renderCard } from 'src/engine/api/dav/vcard';
+import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
+import {
+  TwentyOrmException,
+  TwentyOrmExceptionCode,
+} from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
+import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
+import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+
+const WORKSPACE = randomUUID();
+const EDITOR = randomUUID();
+const READER = randomUUID();
+const OTHER = randomUUID();
+const PASSWORD = randomUUID();
+const CARD = [
+  'BEGIN:VCARD',
+  'VERSION:3.0',
+  'UID:device-id',
+  'FN:Alex Lee',
+  'N:Lee;Alex;Q;Dr.;Jr.',
+  'EMAIL;TYPE=HOME:alex@example.org',
+  'item1.EMAIL;TYPE=WORK:office@example.org',
+  'item1.X-ABLabel:Studio',
+  'TEL;TYPE=CELL:+1 202 555 0145',
+  'TEL;TYPE=HOME:+442079460123',
+  'ADR;TYPE=HOME:;;1 Main\\; Apt 2;New York;NY;10001;USA',
+  'item2.ADR;TYPE=WORK:;;Rue de la Paix;Paris;;75001;France',
+  'item2.X-ABLabel:Bureau',
+  'NOTE:private',
+  'X-GIFT-IDEAS:private',
+  'X-PREFERENCES:private',
+  'END:VCARD',
+  '',
+].join('\r\n');
+
+const device = (
+  login: string,
+  workspaceMemberId: string,
+  workspaceId = WORKSPACE,
+) => ({
+  login,
+  workspaceMemberId,
+  workspaceId,
+  services: ['carddav'],
+  sha256: createHash('sha256').update(PASSWORD).digest('hex'),
+});
+
+describe('People CardDAV', () => {
+  let server: Server;
+  let serverUrl: string;
+  let directory: string;
+  let file: string;
+  const people = new Map<string, CardPerson>();
+  const request = (
+    path: string,
+    method: string,
+    login = 'editor',
+    headers = {},
+    body?: string,
+  ) =>
+    fetch(serverUrl + path, {
+      method,
+      headers: {
+        Authorization:
+          'Basic ' + Buffer.from(login + ':' + PASSWORD).toString('base64'),
+        ...headers,
+      },
+      body,
+    });
+  const collection = (member = EDITOR) =>
+    '/dav/addressbooks/' + member + '/people/';
+
+  beforeAll(async () => {
+    jest.useRealTimers();
+    directory = await mkdtemp(join(tmpdir(), 'twenty-dav-'));
+    file = join(directory, 'devices.json');
+
+    const memberships = {
+      resolveWorkspaceMember: async (member: DavMember) => ({
+        ...member,
+        type: 'user',
+        workspace: {
+          id: member.workspaceId,
+          activationStatus: WorkspaceActivationStatus.ACTIVE,
+        },
+      }),
+    } as unknown as UserWorkspaceAuthContextService;
+
+    const orm = {
+      executeTransactionInWorkspaceContext: async (
+        work: (scope: WorkspaceTransactionScope) => Promise<unknown>,
+      ) => {
+        const context = getWorkspaceAuthContext();
+        const records =
+          context.workspace.id === WORKSPACE
+            ? people
+            : new Map<string, CardPerson>();
+        const requireWrite = () => {
+          if (context.type !== 'user' || context.workspaceMemberId !== EDITOR) {
+            throw new PermissionsException(
+              'Denied',
+              PermissionsExceptionCode.PERMISSION_DENIED,
+            );
+          }
+        };
+
+        return work({
+          getRepository: () => ({
+            isReadDisabled: async () => false,
+            createQueryBuilder: () => ({
+              select() {
+                return this;
+              },
+              orderBy() {
+                return this;
+              },
+              getMany: async () => [...records.values()],
+              where(criteria: Partial<CardPerson>) {
+                return {
+                  forUpdate() {
+                    return this;
+                  },
+                  getOne: async () =>
+                    [...records.values()].find((person) =>
+                      criteria.id
+                        ? person.id === criteria.id
+                        : person.cardDavHref === criteria.cardDavHref,
+                    ),
+                };
+              },
+            }),
+            insert: async (fields: CardPerson) => {
+              requireWrite();
+              if (
+                [...records.values()].some(
+                  (person) => person.cardDavUid === fields.cardDavUid,
+                )
+              ) {
+                throw new TwentyOrmException(
+                  'Duplicate',
+                  TwentyOrmExceptionCode.DUPLICATE_ENTRY_DETECTED,
+                );
+              }
+              const id = randomUUID();
+
+              records.set(id, { ...fields, id });
+            },
+            update: async (id: string, fields: CardPerson) => {
+              requireWrite();
+              records.set(id, { ...records.get(id), ...fields, id });
+
+              return { affected: 1 };
+            },
+            softDelete: async (id: string) => {
+              requireWrite();
+
+              return { affected: Number(records.delete(id)) };
+            },
+          }),
+        } as unknown as WorkspaceTransactionScope);
+      },
+    } as unknown as WorkspaceOrmManager;
+
+    const app = express();
+
+    app.use(createCardDavRouter(file, createPeopleBook(memberships, orm)));
+    server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    serverUrl = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+  });
+
+  beforeEach(async () => {
+    people.clear();
+    await writeFile(
+      file,
+      JSON.stringify([
+        device('editor', EDITOR),
+        device('reader', READER),
+        device('other', OTHER, randomUUID()),
+        { ...device('calendar', EDITOR), services: ['caldav'] },
+      ]),
+    );
+  });
+
+  afterAll(async () => {
+    server.close();
+    await rm(directory, { recursive: true });
+  });
+
+  it('discovers and resyncs the same People book through an independent CardDAV client', async () => {
+    const client = await createDAVClient({
+      serverUrl,
+      credentials: { username: 'editor', password: PASSWORD },
+      defaultAccountType: 'carddav',
+    });
+    const [addressBook] = await client.fetchAddressBooks();
+
+    expect(addressBook.url).toBe(serverUrl + collection());
+    expect(addressBook.displayName).toBe('People');
+    expect(
+      (
+        await client.createVCard({
+          addressBook,
+          filename: 'alex.vcf',
+          vCardString: CARD,
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await client.createVCard({
+          addressBook,
+          filename: 'alex.vcf',
+          vCardString: CARD,
+        })
+      ).status,
+    ).toBe(412);
+
+    expect(
+      (
+        await client.createVCard({
+          addressBook,
+          filename: 'duplicate.vcf',
+          vCardString: CARD,
+        })
+      ).status,
+    ).toBe(409);
+
+    const [card] = await client.fetchVCards({ addressBook });
+
+    expect(card.data).toContain('UID:device-id');
+    expect(card.data).toContain('N:Lee;Alex;Q;Dr.;Jr.');
+    expect(card.data).toContain('EMAIL;TYPE=HOME:alex@example.org');
+    expect(card.data).toContain('EMAIL;TYPE=WORK:office@example.org');
+    expect(card.data).toContain('X-ABLabel:Studio');
+    expect(card.data).toContain('TEL;TYPE=CELL:+12025550145');
+    expect(card.data).toContain('TEL;TYPE=HOME:+442079460123');
+    expect(card.data).toContain('1 Main\\; Apt 2');
+    expect(card.data).toContain('Rue de la Paix');
+    expect(card.data).toContain('X-ABLabel:Bureau');
+    expect(card.data).not.toContain('private');
+    expect(JSON.stringify([...people.values()])).not.toContain('private');
+    expect((await client.fetchAddressBooks())[0].ctag).not.toBe(
+      addressBook.ctag,
+    );
+    expect(
+      (
+        await client.updateVCard({
+          vCard: { ...card, data: CARD.replace('Lee;Alex', 'Lee;Alice') },
+        })
+      ).status,
+    ).toBe(204);
+    expect((await client.updateVCard({ vCard: card })).status).toBe(412);
+    expect((await client.deleteVCard({ vCard: card })).status).toBe(412);
+    const cards = await client.fetchVCards({ addressBook });
+
+    expect(cards).toHaveLength(1);
+    expect(cards[0].data).toContain('UID:device-id');
+    expect(cards[0].data).toContain('Lee;Alice');
+    expect(cards[0].etag).not.toBe(card.etag);
+    expect((await client.deleteVCard({ vCard: cards[0] })).status).toBe(204);
+    expect(await client.fetchVCards({ addressBook })).toEqual([]);
+    expect((await client.fetchAddressBooks())[0].ctag).toBe(addressBook.ctag);
+  });
+
+  it('isolates workspaces and refuses revoked, out-of-scope and read-only writes', async () => {
+    const path = collection() + 'a.vcf';
+
+    expect(
+      (await request(path, 'PUT', 'editor', { 'If-None-Match': '*' }, CARD))
+        .status,
+    ).toBe(201);
+    const readerPath = collection(READER) + 'a.vcf';
+    const read = await request(readerPath, 'GET', 'reader');
+    const condition = { 'If-Match': read.headers.get('etag') };
+
+    expect(read.status).toBe(200);
+    expect(
+      (await request(readerPath, 'PUT', 'reader', condition, CARD)).status,
+    ).toBe(403);
+    expect(
+      (await request(readerPath, 'DELETE', 'reader', condition)).status,
+    ).toBe(403);
+    expect(
+      (await request(collection(READER) + 'b.vcf', 'PUT', 'reader', {}, CARD))
+        .status,
+    ).toBe(403);
+    expect((await request(path, 'GET', 'other')).status).toBe(404);
+    expect(
+      (await request(collection(OTHER) + 'a.vcf', 'GET', 'other')).status,
+    ).toBe(404);
+    expect((await request(path, 'GET', 'calendar')).status).toBe(401);
+    expect(
+      (
+        await request(path, 'GET', 'editor', {
+          'If-None-Match': condition['If-Match'],
+        })
+      ).status,
+    ).toBe(304);
+    expect((await request(path, 'PUT', 'editor', {}, CARD)).status).toBe(428);
+    await writeFile(file, '[]');
+    expect((await request(path, 'GET')).status).toBe(401);
+    expect((await request(path, 'DELETE', 'editor', condition)).status).toBe(
+      401,
+    );
+    expect(people.size).toBe(1);
+  });
+
+  it('preserves native identity and handles Unicode folding without property injection', async () => {
+    const id = randomUUID();
+    const person = {
+      id,
+      name: { firstName: 'José'.repeat(30), lastName: 'A\r\nNOTE:private' },
+      emails: null,
+      phones: null,
+      notes: 'CRM note',
+      giftIdeas: 'gift',
+      preferences: 'preference',
+    };
+
+    people.set(id, person);
+    const path = collection() + 'twenty-' + id + '.vcf';
+    const response = await request(path, 'GET');
+    const body = await response.text();
+
+    expect(body).toContain('UID:twenty-' + id);
+    expect(body.replace(/\r\n /g, '')).toContain(person.name.firstName);
+    expect(body).not.toMatch(/\r\nNOTE:|CRM note|gift|preference/);
+    expect(
+      body.split('\r\n').every((line) => Buffer.byteLength(line) <= 75),
+    ).toBe(true);
+    expect(
+      (
+        await request(
+          path,
+          'PUT',
+          'editor',
+          { 'If-Match': renderCard(person).etag },
+          body,
+        )
+      ).status,
+    ).toBe(204);
+    expect(people.get(id)).toMatchObject({
+      notes: 'CRM note',
+      giftIdeas: 'gift',
+      preferences: 'preference',
+    });
+  });
+
+  it('fails closed on discovery without a credential and on unsupported request bodies', async () => {
+    const unauthorized = await fetch(serverUrl + '/dav/', {
+      method: 'PROPFIND',
+    });
+
+    expect(unauthorized.status).toBe(401);
+    expect(unauthorized.headers.get('www-authenticate')).toContain('Basic');
+    expect((await request('/dav/', 'OPTIONS')).headers.get('dav')).toContain(
+      'addressbook',
+    );
+    expect(
+      (
+        await request(
+          collection() + 'a.vcf',
+          'PUT',
+          'editor',
+          { 'Content-Type': 'application/json' },
+          CARD,
+        )
+      ).status,
+    ).toBe(415);
+    expect(
+      (
+        await request(
+          collection() + 'a.vcf',
+          'PUT',
+          'editor',
+          {},
+          'x'.repeat(1024 * 1024 + 1),
+        )
+      ).status,
+    ).toBe(413);
+    expect(people.size).toBe(0);
+  });
+
+  it('rejects malformed cards and XML, and reports absent resources individually', async () => {
+    expect(
+      (await request(collection() + 'a.vcf', 'PUT', 'editor', {}, CARD + CARD))
+        .status,
+    ).toBe(403);
+    expect(
+      (
+        await request(
+          collection(),
+          'PROPFIND',
+          'editor',
+          {},
+          '<!DOCTYPE x><x/>',
+        )
+      ).status,
+    ).toBe(400);
+    const result = await request(
+      collection(),
+      'REPORT',
+      'editor',
+      {},
+      '<addressbook-multiget xmlns="urn:ietf:params:xml:ns:carddav" xmlns:d="DAV:"><d:href>/other.vcf</d:href></addressbook-multiget>',
+    );
+
+    expect(result.status).toBe(207);
+    expect(await result.text()).toContain('404 Not Found');
+  });
+});

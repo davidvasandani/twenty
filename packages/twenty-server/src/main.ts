@@ -11,6 +11,10 @@ import session from 'express-session';
 import graphqlUploadExpress from 'graphql-upload/graphqlUploadExpress.mjs';
 import { ApiPath } from 'twenty-shared/types';
 
+import { createCardDavRouter } from 'src/engine/api/dav/carddav-router';
+import { createPeopleBook } from 'src/engine/api/dav/people-book';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interfaces/node-environment.interface';
 
 import { setPgDateTypeParser } from 'src/database/pg/set-pg-date-type-parser';
@@ -71,6 +75,20 @@ const bootstrap = async () => {
     : (configTransformers.boolean(trustProxyRaw) ?? trustProxyRaw);
 
   app.set('trust proxy', trustProxy);
+
+  const davCredentialsFile = process.env.DAV_CREDENTIALS_FILE;
+
+  if (davCredentialsFile) {
+    app.use(
+      createCardDavRouter(
+        davCredentialsFile,
+        createPeopleBook(
+          app.get(UserWorkspaceAuthContextService),
+          app.get(WorkspaceOrmManager),
+        ),
+      ),
+    );
+  }
 
   applyCredentialedCors(app, twentyConfigService);
 

@@ -44235,6 +44235,7 @@ __metadata:
     rimraf: "npm:^6.1.4"
     rxjs: "npm:7.8.1"
     sanitize-html: "npm:2.18.1"
+    saxes: "npm:^6.0.0"
     semver: "npm:7.6.3"
     sns-payload-validator: "npm:^2.1.0"
     stream-json: "npm:3.8.0"
