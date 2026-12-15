@@ -33,6 +33,7 @@ import {
 } from 'src/engine/api/dav/people-book';
 import {
   CARD_FILE,
+  MAX_CARD_PROPERTIES,
   InvalidCard,
   decodeText,
   parseCard,
@@ -137,10 +138,12 @@ const cardRequest = async (
     ...parseCard(request.body ?? '', person, defaultCountry),
     cardDavHref: file,
   };
+  const canonical = renderCard({ id: person?.id ?? '', ...fields });
+
   if (
+    canonical.propertyCount > MAX_CARD_PROPERTIES ||
     Buffer.byteLength(JSON.stringify(fields.cardDavData)) > MAX_CARD_BYTES ||
-    Buffer.byteLength(renderCard({ id: person?.id ?? '', ...fields }).body) >
-      MAX_CARD_BYTES
+    Buffer.byteLength(canonical.body) > MAX_CARD_BYTES
   ) {
     throw new DavError(413);
   }

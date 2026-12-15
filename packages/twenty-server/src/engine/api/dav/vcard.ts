@@ -13,6 +13,7 @@ import { normalizeXmlText } from 'src/engine/api/dav/dav-xml';
 
 export class InvalidCard extends Error {}
 
+export const MAX_CARD_PROPERTIES = 1024;
 export const CARD_FILE = /^[a-zA-Z0-9_-][a-zA-Z0-9._~-]{0,199}\.vcf$/i;
 const labelSchema = z.object({
   types: z.array(z.string().regex(/^[a-z0-9-]+$/i)),
@@ -157,7 +158,7 @@ export const parseCard = (
   if (
     lines.shift()?.toUpperCase() !== 'BEGIN:VCARD' ||
     lines.pop()?.toUpperCase() !== 'END:VCARD' ||
-    lines.length > 1024 ||
+    lines.length > MAX_CARD_PROPERTIES ||
     normalizeXmlText(body) !== body ||
     /\r(?!\n)|\0/.test(body)
   ) {
@@ -182,7 +183,7 @@ export const parseCard = (
   const formattedName = decodeText(single('FN'));
 
   if (
-    !['3.0', '4.0'].includes(single('VERSION')) ||
+    single('VERSION') !== '3.0' ||
     !uid.trim() ||
     uid.length > 255 ||
     /[\r\n]/.test(uid) ||
@@ -396,6 +397,7 @@ export const renderCard = (person: CardPerson) => {
     uid,
     file,
     body,
+    propertyCount: lines.length - 3,
     etag: '"' + createHash('sha256').update(body).digest('hex') + '"',
   };
 };

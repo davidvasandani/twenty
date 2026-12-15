@@ -678,4 +678,27 @@ describe('People CardDAV', () => {
     ).toBe(204);
     expect([...people.values()][0].emails?.primaryEmail).toBeNull();
   });
+  it('rejects unsupported versions and cards that would exceed the property limit on resync', async () => {
+    const path = collection() + 'a.vcf';
+    const expanded = CARD.replace(
+      'END:VCARD',
+      'item1.EMAIL:alex@example.org\r\n'.repeat(600) + 'END:VCARD',
+    );
+
+    expect((await request(path, 'PUT', 'editor', {}, expanded)).status).toBe(
+      413,
+    );
+    expect(
+      (
+        await request(
+          path,
+          'PUT',
+          'editor',
+          {},
+          CARD.replace('VERSION:3.0', 'VERSION:4.0'),
+        )
+      ).status,
+    ).toBe(403);
+    expect(people.size).toBe(0);
+  });
 });
