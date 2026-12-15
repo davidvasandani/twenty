@@ -5,6 +5,8 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { normalizeXmlText } from 'src/engine/api/dav/dav-xml';
+
 export class InvalidCard extends Error {}
 
 export const CARD_FILE = /^[a-zA-Z0-9_-][a-zA-Z0-9._~-]{0,199}\.vcf$/i;
@@ -14,6 +16,8 @@ const labelSchema = z.object({
 });
 
 const extensionSchema = z.object({
+  formattedName: z.string().optional(),
+  nameKey: z.string().optional(),
   otherNames: z.array(z.string()).max(3),
   emails: z.array(labelSchema.extend({ key: z.string() })),
   phones: z.array(labelSchema.extend({ key: z.string() })),
@@ -47,7 +51,7 @@ const escapeText = (value: string) =>
     .replace(/\r\n?|\n/g, '\\n')
     .replace(/[,;]/g, '\\$&');
 
-const decodeText = (value: string) =>
+export const decodeText = (value: string) =>
   value.replace(/\\([nN,;\\])/g, (_, character: string) =>
     character.toLowerCase() === 'n' ? '\n' : character,
   );
@@ -121,7 +125,10 @@ const labelKey = (value: string) =>
 
 const phoneText = (phone: Phone) => (phone.callingCode ?? '') + phone.number;
 
-export const parseCard = (body: string) => {
+const nameKey = (first: string, last: string, otherNames: string[]) =>
+  labelKey(JSON.stringify([first, last, ...otherNames]));
+
+export const parseCard = (body: string, previous?: CardPerson) => {
   const lines = body
     .replace(/\r?\n[ \t]/g, '')
     .trim()
@@ -131,6 +138,7 @@ export const parseCard = (body: string) => {
     lines.shift()?.toUpperCase() !== 'BEGIN:VCARD' ||
     lines.pop()?.toUpperCase() !== 'END:VCARD' ||
     lines.length > 1024 ||
+    normalizeXmlText(body) !== body ||
     /\r(?!\n)|\0/.test(body)
   ) {
     throw new InvalidCard();
@@ -198,9 +206,24 @@ export const parseCard = (body: string) => {
     throw new InvalidCard();
   }
 
+  const previousFallback =
+    previous && !previous.name?.firstName && !previous.name?.lastName
+      ? previous.emails?.primaryEmail || cardIdentity(previous).uid
+      : undefined;
+  const generatedName =
+    !firstName && !lastName && formattedName === previousFallback;
+  const name = {
+    firstName:
+      firstName ||
+      (lastName || generatedName || otherNames.some(Boolean)
+        ? ''
+        : formattedName),
+    lastName,
+  };
+
   return {
     cardDavUid: uid,
-    name: { firstName: firstName || (lastName ? '' : formattedName), lastName },
+    name,
     emails: { primaryEmail, additionalEmails },
     phones: {
       primaryPhoneNumber: primaryPhone?.number ?? '',
@@ -209,6 +232,12 @@ export const parseCard = (body: string) => {
       additionalPhones,
     },
     cardDavData: {
+      ...(!generatedName && formattedName
+        ? {
+            formattedName,
+            nameKey: nameKey(name.firstName, name.lastName, otherNames),
+          }
+        : {}),
       otherNames,
       emails: emailFields.map(({ value, ...label }) => ({
         ...label,
@@ -266,9 +295,10 @@ export const renderCard = (person: CardPerson) => {
   const [middle = '', prefix = '', suffix = ''] = data.otherNames;
   const first = person.name?.firstName ?? '';
   const last = person.name?.lastName ?? '';
-  const fullName = [prefix, first, middle, last, suffix]
-    .filter(Boolean)
-    .join(' ');
+  const fullName =
+    data.formattedName && data.nameKey === nameKey(first, last, data.otherNames)
+      ? data.formattedName
+      : [prefix, first, middle, last, suffix].filter(Boolean).join(' ');
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
@@ -311,26 +341,29 @@ export const renderCard = (person: CardPerson) => {
     ...(phones?.additionalPhones ?? []),
   ].map(phoneText);
 
+  const takeLabel = (labels: typeof data.emails, value: string) => {
+    const key = labelKey(value);
+    const index = labels.findIndex((field) => field.key === key);
+
+    return index < 0 ? undefined : labels.splice(index, 1)[0];
+  };
+
   for (const email of emails) {
     add(
       'EMAIL',
       escapeText(email),
-      data.emails.find((field) => field.key === labelKey(email.toLowerCase())),
+      takeLabel(data.emails, email.toLowerCase()),
     );
   }
   for (const number of numbers) {
-    add(
-      'TEL',
-      escapeText(number),
-      data.phones.find((field) => field.key === labelKey(number)),
-    );
+    add('TEL', escapeText(number), takeLabel(data.phones, number));
   }
   for (const address of data.addresses) {
     add('ADR', address.parts.map(escapeText).join(';'), address);
   }
   lines.push('END:VCARD', '');
 
-  const body = lines.map(foldLine).join('\r\n');
+  const body = lines.map(normalizeXmlText).map(foldLine).join('\r\n');
 
   return {
     uid,

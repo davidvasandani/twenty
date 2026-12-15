@@ -429,4 +429,85 @@ describe('People CardDAV', () => {
     expect(result.status).toBe(207);
     expect(await result.text()).toContain('404 Not Found');
   });
+
+  it('preserves custom display names and repeated values until a CRM name changes', async () => {
+    const path = collection() + 'names.vcf';
+    const body = CARD.replace('FN:Alex Lee', 'FN:Lee\\, Alex (Work)')
+      .replace('office@example.org', 'alex@example.org')
+      .replace('+442079460123', '+12025550145');
+
+    expect((await request(path, 'PUT', 'editor', {}, body)).status).toBe(201);
+    const result = await (await request(path, 'GET')).text();
+
+    expect(result).toContain('FN:Lee\\, Alex (Work)');
+    expect(result).toContain('EMAIL;TYPE=WORK:alex@example.org');
+    expect(result).toContain('TEL;TYPE=HOME:+12025550145');
+    expect(result).toContain('TEL;TYPE=CELL:+12025550145');
+    const query =
+      '<addressbook-query xmlns="urn:ietf:params:xml:ns:carddav" xmlns:d="DAV:"><d:prop><d:getetag/></d:prop><filter><prop-filter name="FN"><text-match>Lee, Alex</text-match></prop-filter></filter></addressbook-query>';
+
+    expect(
+      await (await request(collection(), 'REPORT', 'editor', {}, query)).text(),
+    ).toContain(path);
+    const [person] = people.values();
+
+    person.name = { firstName: 'Taylor', lastName: 'Lee' };
+    expect(await (await request(path, 'GET')).text()).toContain(
+      'FN:Dr. Taylor Q Lee Jr.',
+    );
+  });
+
+  it('round-trips unnamed People without saving the generated display name', async () => {
+    const id = randomUUID();
+    people.set(id, { id, name: null, emails: null, phones: null });
+    const path = collection() + 'twenty-' + id + '.vcf';
+    const card = await request(path, 'GET');
+
+    expect(
+      (
+        await request(
+          path,
+          'PUT',
+          'editor',
+          { 'If-Match': card.headers.get('etag') },
+          await card.text(),
+        )
+      ).status,
+    ).toBe(204);
+    expect(people.get(id)?.name).toEqual({ firstName: '', lastName: '' });
+  });
+
+  it('resolves only same-origin multiget URLs and keeps invalid XML characters out of the book', async () => {
+    const path = collection() + 'a.vcf';
+    expect(
+      (
+        await request(
+          path,
+          'PUT',
+          'editor',
+          {},
+          CARD.replace('Alex', 'A\u000blex'),
+        )
+      ).status,
+    ).toBe(403);
+    expect((await request(path, 'PUT', 'editor', {}, CARD)).status).toBe(201);
+    const [person] = people.values();
+
+    person.name = { firstName: 'A\u000blex', lastName: 'Lee' };
+    const report =
+      '<addressbook-multiget xmlns="urn:ietf:params:xml:ns:carddav" xmlns:d="DAV:"><d:prop><address-data/></d:prop><d:href>' +
+      serverUrl +
+      path +
+      '</d:href><d:href>https://other.example.org' +
+      path +
+      '</d:href></addressbook-multiget>';
+    const result = await (
+      await request(collection(), 'REPORT', 'editor', {}, report)
+    ).text();
+
+    expect(result).toContain('404 Not Found');
+    expect(result.match(/BEGIN:VCARD/g)).toHaveLength(1);
+    expect(result).toContain('A\ufffdlex');
+    expect(result).not.toContain('\u000b');
+  });
 });

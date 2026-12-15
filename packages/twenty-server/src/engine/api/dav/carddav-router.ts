@@ -25,9 +25,12 @@ import {
 import {
   CARD_FILE,
   InvalidCard,
+  decodeText,
   parseCard,
   renderCard,
 } from 'src/engine/api/dav/vcard';
+
+import { getRequestBaseUrl } from 'src/utils/get-request-base-url.util';
 
 type Card = ReturnType<typeof renderCard>;
 type DavResult = {
@@ -115,7 +118,10 @@ const cardRequest = async (
     throw new DavError(415);
   }
 
-  const fields = { ...parseCard(request.body ?? ''), cardDavHref: file };
+  const fields = {
+    ...parseCard(request.body ?? '', person),
+    cardDavHref: file,
+  };
 
   if (isDefined(person)) {
     if (current?.uid !== fields.cardDavUid) {
@@ -188,7 +194,9 @@ const queryFilter = (report: DavElement) => {
 
       const search = test.text.toLowerCase();
       const matched = values.some((line) => {
-        const value = line.slice(line.indexOf(':') + 1).toLowerCase();
+        const value = decodeText(
+          line.slice(line.indexOf(':') + 1),
+        ).toLowerCase();
 
         switch (test.attributes['match-type'] ?? 'contains') {
           case 'equals':
@@ -221,6 +229,7 @@ const reportResponses = (
   report: DavElement,
   collection: string,
   cards: Card[],
+  baseUrl: string,
 ) => {
   if (report.namespace !== CARD) {
     throw new DavError(403);
@@ -241,7 +250,23 @@ const reportResponses = (
   return report.children
     .filter((item) => item.namespace === DAV && item.name === 'href')
     .map((item) => {
-      const path = item.text.trim();
+      const reference = item.text.trim();
+      const url = URL.canParse(reference, baseUrl)
+        ? new URL(reference, baseUrl)
+        : undefined;
+
+      if (
+        !url ||
+        url.origin !== new URL(baseUrl).origin ||
+        url.username ||
+        url.password ||
+        url.search ||
+        url.hash
+      ) {
+        return missingResource(reference);
+      }
+
+      const path = url.pathname;
       const card = byPath.get(path);
 
       return card
@@ -346,7 +371,9 @@ const handleDav = async (
   }
 
   if (report) {
-    return result(reportResponses(root, collection, cards));
+    return result(
+      reportResponses(root, collection, cards, getRequestBaseUrl(request)),
+    );
   }
 
   const ctag = createHash('sha256');

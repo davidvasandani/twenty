@@ -14,8 +14,14 @@ export class DavError extends Error {
   }
 }
 
+export const normalizeXmlText = (value: string) =>
+  value.replace(
+    /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,
+    '\uFFFD',
+  );
+
 export const xmlText = (value: string) =>
-  value
+  normalizeXmlText(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
