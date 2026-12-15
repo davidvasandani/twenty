@@ -38,7 +38,7 @@ This opt-in endpoint serves one People book per account. Each device signs in as
 
 ## HTTPS and discovery
 
-Use a trusted TLS certificate. Never send Basic credentials over plaintext. Forward both `/.well-known/carddav` and `/dav/` (including descendants) to Twenty before any SPA fallback, interactive SSO or CORS handler. Configure TRUST_PROXY for the trusted proxy so absolute URLs use the public scheme. Keep the path, trailing slash, original host, request body and method. Pass Authorization, Depth, Content-Type, If-Match and If-None-Match in, and Location, DAV, Allow, ETag, WWW-Authenticate and 207 responses out. Disable caching and body or authorization logging. Rate-limit failed logins. Allow bodies up to 1 MiB. If using a dedicated DAV hostname route its root to /dav/ for clients that probe / directly.
+Use a trusted TLS certificate. Never send Basic credentials over plaintext. Forward both `/.well-known/carddav` and `/dav/` (including descendants) to Twenty before any SPA fallback, interactive SSO or CORS handler. Configure TRUST_PROXY for the trusted proxy so absolute URLs use the public scheme. Keep the path, trailing slash, original host, request body and method. Pass Authorization, Depth, Content-Type, If-Match and If-None-Match in, and Location, DAV, Allow, ETag, WWW-Authenticate and 207 responses out. Disable caching and body or authorization logging. Rate-limit failed logins. Allow bodies up to 1 MiB. Keep normalized cards and extension metadata within 1 MiB each and custom labels within 256 UTF-8 bytes. If using a dedicated DAV hostname route its root to /dav/ for clients that probe / directly.
 
 Example inside an nginx TLS server block, with a private upstream named twenty_server.
 

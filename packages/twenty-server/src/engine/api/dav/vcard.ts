@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import { isDefined } from 'twenty-shared/utils';
+import { emailSchema, isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { normalizeXmlText } from 'src/engine/api/dav/dav-xml';
@@ -171,6 +171,10 @@ export const parseCard = (body: string, previous?: CardPerson) => {
     throw new InvalidCard();
   }
 
+  if (values('X-ABLABEL').some(({ value }) => Buffer.byteLength(value) > 256)) {
+    throw new InvalidCard();
+  }
+
   const labels = new Map(
     values('X-ABLABEL').map(({ group, value }) => [group, decodeText(value)]),
   );
@@ -199,7 +203,7 @@ export const parseCard = (body: string, previous?: CardPerson) => {
 
   if (
     [primaryEmail, ...additionalEmails].some(
-      (email) => email && !z.email().safeParse(email).success,
+      (email) => email && !emailSchema.safeParse(email).success,
     ) ||
     numbers.some((phone) => !/^[+0-9(). #*x-]+$/i.test(phone.number))
   ) {

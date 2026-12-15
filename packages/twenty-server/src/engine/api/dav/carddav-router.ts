@@ -46,6 +46,7 @@ type DavResult = {
   headers?: Record<string, string>;
 };
 
+const MAX_CARD_BYTES = 1024 * 1024;
 const VCARD = 'text/vcard; charset=utf-8';
 const XML = 'application/xml; charset=utf-8';
 const METHODS = 'OPTIONS, PROPFIND, REPORT, GET, HEAD, PUT, DELETE';
@@ -132,6 +133,13 @@ const cardRequest = async (
     ...parseCard(request.body ?? '', person),
     cardDavHref: file,
   };
+  if (
+    Buffer.byteLength(JSON.stringify(fields.cardDavData)) > MAX_CARD_BYTES ||
+    Buffer.byteLength(renderCard({ id: person?.id ?? '', ...fields }).body) >
+      MAX_CARD_BYTES
+  ) {
+    throw new DavError(413);
+  }
 
   if (isDefined(person)) {
     if (current?.uid !== fields.cardDavUid) {
@@ -523,7 +531,10 @@ export const createCardDavRouter = (
     response.redirect(307, '/dav/');
   });
 
-  router.use('/dav', text({ type: () => true, limit: '1mb', inflate: false }));
+  router.use(
+    '/dav',
+    text({ type: () => true, limit: MAX_CARD_BYTES, inflate: false }),
+  );
   const serve = async (request: Request, response: Response) => {
     response.set({
       'Cache-Control': 'private, no-store',

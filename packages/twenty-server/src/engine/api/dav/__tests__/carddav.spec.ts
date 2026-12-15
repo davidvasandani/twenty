@@ -585,4 +585,39 @@ describe('People CardDAV', () => {
     expect(body).toContain('EMAIL;TYPE=HOME:alex@example.org');
     expect(body).toContain('TEL;TYPE=CELL:+12025550145');
   });
+  it('accepts existing internationalized email on edit and rejects oversized grouped labels', async () => {
+    const id = randomUUID();
+    const path = collection() + 'twenty-' + id + '.vcf';
+    people.set(id, {
+      id,
+      name: { firstName: 'José', lastName: 'Lee' },
+      phones: null,
+      emails: { primaryEmail: 'josé@example.org', additionalEmails: [] },
+    });
+    const read = await request(path, 'GET');
+    const edited = (await read.text()).replace('N:Lee;', 'N:Diaz;');
+
+    expect(
+      (
+        await request(
+          path,
+          'PUT',
+          'editor',
+          { 'If-Match': read.headers.get('etag') },
+          edited,
+        )
+      ).status,
+    ).toBe(204);
+    expect(people.get(id)?.emails?.primaryEmail).toBe('josé@example.org');
+    const repeated = CARD.replace('Studio', 'x'.repeat(10000)).replace(
+      'END:VCARD',
+      'item1.TEL:1234567\r\n'.repeat(100) + 'END:VCARD',
+    );
+
+    expect(
+      (await request(collection() + 'new.vcf', 'PUT', 'editor', {}, repeated))
+        .status,
+    ).toBe(403);
+    expect(people.size).toBe(1);
+  });
 });
