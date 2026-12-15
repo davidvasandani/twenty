@@ -67,13 +67,13 @@ Expect 307 and 207 respectively. A 401 indicates a missing or rejected credentia
 
 - On [iPhone](https://support.apple.com/guide/iphone/iph7edacccf9/ios), open Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account. Enter the public hostname, device login and password. Enable SSL. Under Contacts Accounts → Fetch New Data, choose a schedule. Automatic fetch can wait until charging on Wi-Fi.
 - On [Mac](https://support.apple.com/guide/contacts/adbk27096/mac), use Contacts → Add Account → Other Contacts Account and choose CardDAV with manual settings. Use the same host and a separate device login. If needed use port 443 and path /dav/. Choose Fetch in Contacts → Settings → Accounts.
-- Refresh is client-initiated. The server exposes a collection tag and per-card ETags. Clients compare a depth-one listing or addressbook-query with their cached hrefs and fetch changed cards by GET or addressbook-multiget. Missing hrefs indicate deletion or lost access. There is no push or sync-token journal. Computing the book tag scans visible contacts, so plan for household-sized books.
+- Refresh is client-initiated. The server exposes a collection tag and per-card ETags. Clients compare a depth-one listing or addressbook-query with their cached hrefs and fetch changed cards by GET or addressbook-multiget. Missing hrefs indicate deletion or lost access. There is no push or sync-token journal. Multistatus responses are limited to 16 MiB. On 507, fetch ETags and use smaller multiget batches. Computing the book tag scans visible contacts, so plan for household-sized books.
 
 ## Data and conflicts
 
 Twenty emits UTF-8 vCard 3.0. Supported fields are UID, structured and formatted names, multiple EMAIL, TEL and ADR values with TYPE and grouped Apple X-ABLabel. Editing the structured name in Twenty regenerates the display name. International phone numbers are normalized. Use plain UTF-8 and ordinary numbers. Notes, gifts, preferences, photos and other unsupported properties are ignored on input and omitted on output. Edits replace all supported fields and keep unrelated CRM data. Existing People have stable IDs starting with `twenty-`, reserved for the server. Client filenames must be simple ASCII names ending in .vcf.
 
-Use If-None-Match: * for creation. GET the canonical card and ETag after PUT because Twenty normalizes the data. Send that ETag in If-Match for edits and deletes. Refetch on 412, supply a missing condition on 428, and reconcile identity or unique-field conflicts on 409. Do not blindly retry overwrites.
+Use If-None-Match: * for creation. GET the canonical card and ETag after PUT because Twenty normalizes the data. Send that exact strong ETag in If-Match for edits and deletes. A wildcard is insufficient. Refetch on 412, supply a missing condition on 428, and reconcile identity or unique-field conflicts on 409. Do not blindly retry overwrites.
 
 ## Verification
 

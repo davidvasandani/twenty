@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto';
 
-import { type ErrorRequestHandler, type Request, Router, text } from 'express';
+import {
+  type ErrorRequestHandler,
+  type Request,
+  type Response,
+  Router,
+  text,
+} from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
 import { authenticateDavDevice } from 'src/engine/api/dav/dav-auth';
@@ -28,6 +34,7 @@ import {
   decodeText,
   parseCard,
   renderCard,
+  selectCardProperties,
 } from 'src/engine/api/dav/vcard';
 
 import { getRequestBaseUrl } from 'src/utils/get-request-base-url.util';
@@ -100,7 +107,10 @@ const cardRequest = async (
     };
   }
 
-  if (isDefined(current) && !isDefined(ifMatch)) {
+  if (
+    isDefined(current) &&
+    !ifMatch?.split(',').some((tag) => tag.trim() === current.etag)
+  ) {
     throw new DavError(428);
   }
 
@@ -142,12 +152,43 @@ const cardRequest = async (
   return { status: 201, headers: { Location: request.path } };
 };
 
-const cardProperties = (card: Card) => ({
+const addressDataSelection = (request: DavElement) => {
+  const properties = child(request, 'prop');
+  const data = properties && child(properties, 'address-data', CARD);
+
+  if (!data) {
+    return;
+  }
+  const contentType = data.attributes['content-type'] ?? 'text/vcard';
+  if (
+    contentType.toLowerCase() !== 'text/vcard' ||
+    (data.attributes.version ?? '3.0') !== '3.0'
+  ) {
+    throw new DavError(403, 'supported-address-data');
+  }
+  const names = new Set<string>();
+  for (const property of data.children) {
+    if (
+      property.namespace !== CARD ||
+      property.name !== 'prop' ||
+      !property.attributes.name ||
+      property.attributes.novalue === 'yes'
+    ) {
+      throw new DavError(403, 'supported-address-data');
+    }
+    names.add(property.attributes.name.toUpperCase());
+  }
+  return names;
+};
+
+const cardProperties = (card: Card, names?: Set<string>) => ({
   'D:resourcetype': '',
   'D:getetag': xmlText(card.etag),
   'D:getcontenttype': VCARD,
   'D:getcontentlength': String(Buffer.byteLength(card.body)),
-  'C:address-data': xmlText(card.body),
+  'C:address-data': names
+    ? xmlText(names.size ? selectCardProperties(card.body, names) : card.body)
+    : '',
 });
 
 const queryFilter = (report: DavElement) => {
@@ -225,55 +266,71 @@ const queryFilter = (report: DavElement) => {
   };
 };
 
-const reportResponses = (
+function* reportResponses(
   report: DavElement,
   collection: string,
   cards: Card[],
   baseUrl: string,
-) => {
+  names?: Set<string>,
+) {
   if (report.namespace !== CARD) {
     throw new DavError(403);
   }
   if (report.name === 'addressbook-query') {
-    return cards
-      .filter(queryFilter(report))
-      .map((card) =>
-        propertyResponse(collection + card.file, report, cardProperties(card)),
-      );
+    const matchesFilter = queryFilter(report);
+
+    for (const card of cards) {
+      if (matchesFilter(card)) {
+        yield propertyResponse(
+          collection + card.file,
+          report,
+          cardProperties(card, names),
+        );
+      }
+    }
+    return;
   }
   if (report.name !== 'addressbook-multiget') {
     throw new DavError(403);
   }
 
   const byPath = new Map(cards.map((card) => [collection + card.file, card]));
+  const origin = new URL(baseUrl).origin;
+  const seen = new Set<string>();
 
-  return report.children
-    .filter((item) => item.namespace === DAV && item.name === 'href')
-    .map((item) => {
-      const reference = item.text.trim();
-      const url = URL.canParse(reference, baseUrl)
-        ? new URL(reference, baseUrl)
-        : undefined;
+  for (const item of report.children) {
+    if (item.namespace !== DAV || item.name !== 'href') {
+      continue;
+    }
+    const reference = item.text.trim();
+    const url = URL.canParse(reference, baseUrl)
+      ? new URL(reference, baseUrl)
+      : undefined;
 
-      if (
-        !url ||
-        url.origin !== new URL(baseUrl).origin ||
-        url.username ||
-        url.password ||
-        url.search ||
-        url.hash
-      ) {
-        return missingResource(reference);
-      }
+    if (
+      !url ||
+      url.origin !== origin ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    ) {
+      yield missingResource(reference);
+      continue;
+    }
 
-      const path = url.pathname;
-      const card = byPath.get(path);
+    const path = url.pathname;
+    if (seen.has(path)) {
+      continue;
+    }
+    seen.add(path);
+    const card = byPath.get(path);
 
-      return card
-        ? propertyResponse(path, report, cardProperties(card))
-        : missingResource(path);
-    });
-};
+    yield card
+      ? propertyResponse(path, report, cardProperties(card, names))
+      : missingResource(path);
+  }
+}
 
 const handleDav = async (
   request: Request,
@@ -320,7 +377,8 @@ const handleDav = async (
     throw new DavError(400);
   }
 
-  const result = (responses: string[]): DavResult => ({
+  const names = addressDataSelection(root);
+  const result = (responses: Iterable<string>): DavResult => ({
     status: 207,
     body: multistatus(responses),
     headers: { 'Content-Type': XML },
@@ -334,7 +392,7 @@ const handleDav = async (
     }
 
     return result([
-      propertyResponse(path, root, cardProperties(renderCard(person))),
+      propertyResponse(path, root, cardProperties(renderCard(person), names)),
     ]);
   }
 
@@ -372,7 +430,13 @@ const handleDav = async (
 
   if (report) {
     return result(
-      reportResponses(root, collection, cards, getRequestBaseUrl(request)),
+      reportResponses(
+        root,
+        collection,
+        cards,
+        getRequestBaseUrl(request),
+        names,
+      ),
     );
   }
 
@@ -394,15 +458,20 @@ const handleDav = async (
     }),
   );
 
-  if (resource === collection && depth === '1') {
-    for (const card of cards) {
-      responses.push(
-        propertyResponse(collection + card.file, root, cardProperties(card)),
-      );
+  function* listing() {
+    yield* responses;
+    if (resource === collection && depth === '1') {
+      for (const card of cards) {
+        yield propertyResponse(
+          collection + card.file,
+          root,
+          cardProperties(card, names),
+        );
+      }
     }
   }
 
-  return result(responses);
+  return result(listing());
 };
 
 const handleError: ErrorRequestHandler = (
@@ -455,7 +524,7 @@ export const createCardDavRouter = (
   });
 
   router.use('/dav', text({ type: () => true, limit: '1mb', inflate: false }));
-  router.all(/^\/dav(?:\/.*)?$/, async (request, response) => {
+  const serve = async (request: Request, response: Response) => {
     response.set({
       'Cache-Control': 'private, no-store',
       DAV: '1, addressbook',
@@ -485,6 +554,9 @@ export const createCardDavRouter = (
       response.set('Content-Length', String(Buffer.byteLength(result.body)));
     }
     response.end(request.method === 'HEAD' ? undefined : result.body);
+  };
+  router.all(/^\/dav(?:\/.*)?$/, (request, response, next) => {
+    serve(request, response).catch(next);
   });
   router.use(handleError);
 

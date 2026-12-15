@@ -284,14 +284,12 @@ export const cardIdentity = (
 
 export const renderCard = (person: CardPerson) => {
   const { uid, file } = cardIdentity(person);
-  const data = extensionSchema.parse(
-    person.cardDavData ?? {
-      otherNames: [],
-      emails: [],
-      phones: [],
-      addresses: [],
-    },
-  );
+  const data = extensionSchema.safeParse(person.cardDavData).data ?? {
+    otherNames: [],
+    emails: [],
+    phones: [],
+    addresses: [],
+  };
   const [middle = '', prefix = '', suffix = ''] = data.otherNames;
   const first = person.name?.firstName ?? '';
   const last = person.name?.lastName ?? '';
@@ -341,23 +339,29 @@ export const renderCard = (person: CardPerson) => {
     ...(phones?.additionalPhones ?? []),
   ].map(phoneText);
 
-  const takeLabel = (labels: typeof data.emails, value: string) => {
-    const key = labelKey(value);
-    const index = labels.findIndex((field) => field.key === key);
+  const addValues = (
+    name: 'EMAIL' | 'TEL',
+    values: string[],
+    labels: typeof data.emails,
+  ) => {
+    const hasPreference = labels.some((field) => field.types.includes('PREF'));
 
-    return index < 0 ? undefined : labels.splice(index, 1)[0];
+    values.forEach((value, position) => {
+      const key = labelKey(name === 'EMAIL' ? value.toLowerCase() : value);
+      const index = labels.findIndex((field) => field.key === key);
+      const label = index < 0 ? undefined : labels.splice(index, 1)[0];
+      const types = label?.types.filter((type) => type !== 'PREF') ?? [];
+
+      if (hasPreference && position === 0) {
+        types.push('PREF');
+      }
+
+      add(name, escapeText(value), { types, label: label?.label });
+    });
   };
 
-  for (const email of emails) {
-    add(
-      'EMAIL',
-      escapeText(email),
-      takeLabel(data.emails, email.toLowerCase()),
-    );
-  }
-  for (const number of numbers) {
-    add('TEL', escapeText(number), takeLabel(data.phones, number));
-  }
+  addValues('EMAIL', emails, data.emails);
+  addValues('TEL', numbers, data.phones);
   for (const address of data.addresses) {
     add('ADR', address.parts.map(escapeText).join(';'), address);
   }
@@ -372,3 +376,22 @@ export const renderCard = (person: CardPerson) => {
     etag: '"' + createHash('sha256').update(body).digest('hex') + '"',
   };
 };
+
+export const selectCardProperties = (body: string, names: Set<string>) =>
+  body
+    .replace(/\r\n /g, '')
+    .split('\r\n')
+    .filter((line) => {
+      const name =
+        line.split(/[:;]/, 1)[0].split('.').pop()?.toUpperCase() ?? '';
+
+      return (
+        !line ||
+        name === 'BEGIN' ||
+        name === 'END' ||
+        name === 'VERSION' ||
+        names.has(name)
+      );
+    })
+    .map(foldLine)
+    .join('\r\n');

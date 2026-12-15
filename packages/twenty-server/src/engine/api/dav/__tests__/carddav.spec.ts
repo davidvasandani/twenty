@@ -510,4 +510,79 @@ describe('People CardDAV', () => {
     expect(result).toContain('A\ufffdlex');
     expect(result).not.toContain('\u000b');
   });
+  it('requires a version for mutations and honors projected, deduplicated requests', async () => {
+    const path = collection() + 'a.vcf';
+    await request(path, 'PUT', 'editor', {}, CARD);
+    const wildcard = { 'If-Match': '*' };
+
+    expect((await request(path, 'PUT', 'editor', wildcard, CARD)).status).toBe(
+      428,
+    );
+    expect((await request(path, 'DELETE', 'editor', wildcard)).status).toBe(
+      428,
+    );
+    const id = randomUUID();
+
+    people.set(id, {
+      id,
+      name: null,
+      emails: null,
+      phones: null,
+      cardDavData: {},
+    });
+    const report =
+      '<addressbook-multiget xmlns="urn:ietf:params:xml:ns:carddav" xmlns:d="DAV:"><d:prop><address-data><prop name="UID"/></address-data><address-data/></d:prop><d:href>' +
+      path +
+      '</d:href><d:href>' +
+      path +
+      '</d:href></addressbook-multiget>';
+    const body = await (
+      await request(collection(), 'REPORT', 'editor', {}, report)
+    ).text();
+
+    expect(body.match(/UID:device-id/g)).toHaveLength(1);
+    expect(body).not.toMatch(/EMAIL|TEL|ADR/);
+    expect(
+      (
+        await request(
+          collection(),
+          'REPORT',
+          'editor',
+          {},
+          report.replace('<address-data>', '<address-data version="4.0">'),
+        )
+      ).status,
+    ).toBe(403);
+  });
+
+  it('derives preferred numbers and emails from current primary values', async () => {
+    const path = collection() + 'a.vcf';
+    await request(
+      path,
+      'PUT',
+      'editor',
+      {},
+      CARD.replace('HOME:alex', 'HOME,PREF:alex').replace(
+        'CELL:',
+        'CELL,PREF:',
+      ),
+    );
+    const [person] = people.values();
+    person.emails = {
+      primaryEmail: 'office@example.org',
+      additionalEmails: ['alex@example.org'],
+    };
+    person.phones = {
+      primaryPhoneNumber: '2079460123',
+      primaryPhoneCallingCode: '+44',
+      primaryPhoneCountryCode: 'GB',
+      additionalPhones: [{ callingCode: '+1', number: '2025550145' }],
+    };
+    const body = await (await request(path, 'GET')).text();
+
+    expect(body).toContain('EMAIL;TYPE=WORK,PREF:office@example.org');
+    expect(body).toContain('TEL;TYPE=HOME,PREF:+442079460123');
+    expect(body).toContain('EMAIL;TYPE=HOME:alex@example.org');
+    expect(body).toContain('TEL;TYPE=CELL:+12025550145');
+  });
 });

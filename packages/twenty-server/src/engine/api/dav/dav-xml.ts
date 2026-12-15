@@ -53,6 +53,8 @@ export const parseDavXml = (body: string): DavElement => {
   parser.on('opentag', ({ uri, local, attributes }) => {
     if (
       ++count > 4096 ||
+      uri.length > 512 ||
+      local.length > 256 ||
       stack.length > 20 ||
       !/^[a-zA-Z_][\w.-]*$/.test(local)
     ) {
@@ -106,14 +108,26 @@ export const principalPath = (memberId: string) =>
   '/dav/principals/' + memberId + '/';
 
 export const href = (path: string) => '<D:href>' + xmlText(path) + '</D:href>';
-export const multistatus = (responses: string[]) =>
-  '<?xml version="1.0" encoding="utf-8"?><D:multistatus xmlns:D="DAV:" xmlns:C="' +
-  CARD +
-  '" xmlns:CS="' +
-  CALENDAR_SERVER +
-  '">' +
-  responses.join('') +
-  '</D:multistatus>';
+export const multistatus = (responses: Iterable<string>) => {
+  const parts = [
+    '<?xml version="1.0" encoding="utf-8"?><D:multistatus xmlns:D="DAV:" xmlns:C="' +
+      CARD +
+      '" xmlns:CS="' +
+      CALENDAR_SERVER +
+      '">',
+  ];
+  let remaining = 16 * 1024 * 1024;
+
+  for (const response of responses) {
+    remaining -= Buffer.byteLength(response);
+    if (remaining < 0) {
+      throw new DavError(507);
+    }
+    parts.push(response);
+  }
+
+  return parts.join('') + '</D:multistatus>';
+};
 
 export const missingResource = (path: string) =>
   '<D:response>' +
@@ -137,7 +151,14 @@ export const propertyResponse = (
   const missing: string[] = [];
 
   if (isDefined(requested)) {
+    const seen = new Set<string>();
+
     for (const { name, namespace } of requested) {
+      const identifier = namespace + ' ' + name;
+      if (seen.has(identifier)) {
+        continue;
+      }
+      seen.add(identifier);
       const key = namespaces.get(namespace) + ':' + name;
 
       if (Object.prototype.hasOwnProperty.call(properties, key)) {
