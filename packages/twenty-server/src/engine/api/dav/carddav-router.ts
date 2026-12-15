@@ -9,7 +9,10 @@ import {
 } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
-import { authenticateDavDevice } from 'src/engine/api/dav/dav-auth';
+import {
+  authenticateDavDevice,
+  type DavMember,
+} from 'src/engine/api/dav/dav-auth';
 import {
   CARD,
   DAV,
@@ -71,6 +74,7 @@ const cardRequest = async (
   request: Request,
   book: PeopleBook,
   file: string,
+  defaultCountry?: string,
 ): Promise<DavResult> => {
   const method = request.method;
   const reading = method === 'GET' || method === 'HEAD';
@@ -130,7 +134,7 @@ const cardRequest = async (
   }
 
   const fields = {
-    ...parseCard(request.body ?? '', person),
+    ...parseCard(request.body ?? '', person, defaultCountry),
     cardDavHref: file,
   };
   if (
@@ -342,7 +346,7 @@ function* reportResponses(
 
 const handleDav = async (
   request: Request,
-  memberId: string,
+  { workspaceMemberId: memberId, defaultCountry }: DavMember,
   book: PeopleBook,
 ): Promise<DavResult> => {
   const principal = principalPath(memberId);
@@ -364,7 +368,7 @@ const handleDav = async (
   }
 
   if (file && request.method !== 'PROPFIND') {
-    return cardRequest(request, book, file);
+    return cardRequest(request, book, file, defaultCountry);
   }
 
   const report = request.method === 'REPORT';
@@ -557,7 +561,7 @@ export const createCardDavRouter = (
     }
 
     const result = await withBook(member, (book) =>
-      handleDav(request, member.workspaceMemberId, book),
+      handleDav(request, member, book),
     );
 
     response.status(result.status).set(result.headers ?? {});

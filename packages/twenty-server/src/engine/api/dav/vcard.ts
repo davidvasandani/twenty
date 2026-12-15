@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import { emailSchema, isDefined } from 'twenty-shared/utils';
+import {
+  emailSchema,
+  isDefined,
+  isValidCountryCode,
+} from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { normalizeXmlText } from 'src/engine/api/dav/dav-xml';
@@ -33,7 +37,10 @@ type Phone = {
 export type CardPerson = {
   id: string;
   name: { firstName: string; lastName: string } | null;
-  emails: { primaryEmail: string; additionalEmails: string[] | null } | null;
+  emails: {
+    primaryEmail: string | null;
+    additionalEmails: string[] | null;
+  } | null;
   phones: {
     primaryPhoneNumber: string;
     primaryPhoneCallingCode: string | null;
@@ -105,12 +112,21 @@ const parseLine = (line: string) => {
   return { name, group, types, value: line.slice(separator + 1) };
 };
 
-const phoneFromText = (value: string): Phone => {
+const phoneFromText = (value: string, country?: string): Phone => {
   const number = value.replace(/^tel:/i, '');
-  const parsed = parsePhoneNumberFromString(number, { extract: false });
+  const parsed = parsePhoneNumberFromString(number, {
+    extract: false,
+    defaultCountry:
+      country && isValidCountryCode(country) ? country : undefined,
+  });
 
-  if (!isDefined(parsed) || parsed.ext) {
-    return { number, callingCode: '', countryCode: '' };
+  if (
+    !isDefined(parsed) ||
+    parsed.ext ||
+    !parsed.isPossible() ||
+    /\p{L}/u.test(number)
+  ) {
+    throw new InvalidCard();
   }
 
   return {
@@ -128,7 +144,11 @@ const phoneText = (phone: Phone) => (phone.callingCode ?? '') + phone.number;
 const nameKey = (first: string, last: string, otherNames: string[]) =>
   labelKey(JSON.stringify([first, last, ...otherNames]));
 
-export const parseCard = (body: string, previous?: CardPerson) => {
+export const parseCard = (
+  body: string,
+  previous?: CardPerson,
+  defaultCountry?: string,
+) => {
   const lines = body
     .replace(/\r?\n[ \t]/g, '')
     .trim()
@@ -197,15 +217,14 @@ export const parseCard = (body: string, previous?: CardPerson) => {
     decodeText(field.value).toLowerCase(),
   );
   const numbers = phoneFields.map((field) =>
-    phoneFromText(decodeText(field.value)),
+    phoneFromText(decodeText(field.value), defaultCountry),
   );
   const [primaryPhone, ...additionalPhones] = numbers;
 
   if (
     [primaryEmail, ...additionalEmails].some(
       (email) => email && !emailSchema.safeParse(email).success,
-    ) ||
-    numbers.some((phone) => !/^[+0-9(). #*x-]+$/i.test(phone.number))
+    )
   ) {
     throw new InvalidCard();
   }
@@ -228,7 +247,7 @@ export const parseCard = (body: string, previous?: CardPerson) => {
   return {
     cardDavUid: uid,
     name,
-    emails: { primaryEmail, additionalEmails },
+    emails: { primaryEmail: primaryEmail || null, additionalEmails },
     phones: {
       primaryPhoneNumber: primaryPhone?.number ?? '',
       primaryPhoneCallingCode: primaryPhone?.callingCode ?? '',

@@ -61,6 +61,7 @@ const device = (
   login,
   workspaceMemberId,
   workspaceId,
+  defaultCountry: 'US',
   services: ['carddav'],
   sha256: createHash('sha256').update(PASSWORD).digest('hex'),
 });
@@ -153,7 +154,11 @@ describe('People CardDAV', () => {
               requireWrite();
               if (
                 [...records.values()].some(
-                  (person) => person.cardDavUid === fields.cardDavUid,
+                  (person) =>
+                    person.cardDavUid === fields.cardDavUid ||
+                    (fields.emails?.primaryEmail != null &&
+                      fields.emails.primaryEmail ===
+                        person.emails?.primaryEmail),
                 )
               ) {
                 throw new TwentyOrmException(
@@ -619,5 +624,58 @@ describe('People CardDAV', () => {
         .status,
     ).toBe(403);
     expect(people.size).toBe(1);
+  });
+  it('allows multiple contacts without a primary email in the unique index', async () => {
+    for (const uid of ['a', 'b']) {
+      const body = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'UID:' + uid,
+        'FN:Alex',
+        'N:;Alex;;;',
+        'END:VCARD',
+      ].join('\r\n');
+
+      expect(
+        (await request(collection() + uid + '.vcf', 'PUT', 'editor', {}, body))
+          .status,
+      ).toBe(201);
+    }
+    expect(people.size).toBe(2);
+  });
+  it('normalizes national numbers, rejects invalid phones and supports clearing email', async () => {
+    const path = collection() + 'a.vcf';
+
+    for (const invalid of [
+      CARD.replace('+1 202 555 0145', '---'),
+      CARD.replace('+442079460123', 'xxxx'),
+    ]) {
+      expect((await request(path, 'PUT', 'editor', {}, invalid)).status).toBe(
+        403,
+      );
+    }
+    expect(
+      (await request(path, 'PUT', 'editor', {}, CARD.replace('+1 202', '202')))
+        .status,
+    ).toBe(201);
+    const read = await request(path, 'GET');
+    const body = await read.text();
+    expect(body).toContain('+12025550145');
+    const cleared = body
+      .split('\r\n')
+      .filter((line) => !line.includes('EMAIL'))
+      .join('\r\n');
+    expect(
+      (
+        await request(
+          path,
+          'PUT',
+          'editor',
+          { 'If-Match': read.headers.get('etag') },
+          cleared,
+        )
+      ).status,
+    ).toBe(204);
+    expect([...people.values()][0].emails?.primaryEmail).toBeNull();
   });
 });

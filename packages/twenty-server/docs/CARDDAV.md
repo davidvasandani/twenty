@@ -29,6 +29,7 @@ This opt-in endpoint serves one People book per account. Each device signs in as
        "sha256": "<64 lowercase hex digits>",
        "workspaceId": "<workspace UUID>",
        "workspaceMemberId": "<member UUID>",
+       "defaultCountry": "US",
        "services": ["carddav"]
      }
    ]
@@ -71,7 +72,7 @@ Expect 307 and 207 respectively. A 401 indicates a missing or rejected credentia
 
 ## Data and conflicts
 
-Twenty emits UTF-8 vCard 3.0. Supported fields are UID, structured and formatted names, multiple EMAIL, TEL and ADR values with TYPE and grouped Apple X-ABLabel. Editing the structured name in Twenty regenerates the display name. International phone numbers are normalized. Use plain UTF-8 and ordinary numbers. Notes, gifts, preferences, photos and other unsupported properties are ignored on input and omitted on output. Edits replace all supported fields and keep unrelated CRM data. Existing People have stable IDs starting with `twenty-`, reserved for the server. Client filenames must be simple ASCII names ending in .vcf.
+Twenty emits UTF-8 vCard 3.0. Supported fields are UID, structured and formatted names, multiple EMAIL, TEL and ADR values with TYPE and grouped Apple X-ABLabel. Editing the structured name in Twenty regenerates the display name. International phone numbers are normalized. Use plain UTF-8 and possible phone numbers without extensions. Set the optional `defaultCountry` to a two-letter uppercase country code for national numbers, or use international numbers starting with +. Notes, gifts, preferences, photos and other unsupported properties are ignored on input and omitted on output. Edits replace all supported fields and keep unrelated CRM data. Existing People have stable IDs starting with `twenty-`, reserved for the server. Client filenames must be simple ASCII names ending in .vcf.
 
 Use If-None-Match: * for creation. GET the canonical card and ETag after PUT because Twenty normalizes the data. Send that exact strong ETag in If-Match for edits and deletes. A wildcard is insufficient. Refetch on 412, supply a missing condition on 428, and reconcile identity or unique-field conflicts on 409. Do not blindly retry overwrites.
 

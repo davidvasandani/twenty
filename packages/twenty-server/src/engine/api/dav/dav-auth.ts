@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isValidCountryCode } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 const deviceSchema = z.object({
@@ -9,12 +9,13 @@ const deviceSchema = z.object({
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   workspaceId: z.uuid(),
   workspaceMemberId: z.uuid(),
+  defaultCountry: z.string().refine(isValidCountryCode).optional(),
   services: z.array(z.enum(['carddav', 'caldav'])),
 });
 
 export type DavMember = Pick<
   z.infer<typeof deviceSchema>,
-  'workspaceId' | 'workspaceMemberId'
+  'workspaceId' | 'workspaceMemberId' | 'defaultCountry'
 >;
 
 export const authenticateDavDevice = async (
@@ -58,6 +59,7 @@ export const authenticateDavDevice = async (
   }
 
   return {
+    defaultCountry: device.defaultCountry,
     workspaceId: device.workspaceId,
     workspaceMemberId: device.workspaceMemberId,
   };
