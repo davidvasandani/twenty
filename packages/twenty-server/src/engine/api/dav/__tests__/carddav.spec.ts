@@ -701,4 +701,24 @@ describe('People CardDAV', () => {
     ).toBe(403);
     expect(people.size).toBe(0);
   });
+  it('matches Apple property names case-insensitively in addressbook queries', async () => {
+    const path = collection() + 'label.vcf';
+    await request(path, 'PUT', 'editor', {}, CARD);
+    const query =
+      '<addressbook-query xmlns="urn:ietf:params:xml:ns:carddav" xmlns:d="DAV:"><d:prop><d:getetag/></d:prop><filter><prop-filter name="X-ABLabel"><text-match>Studio</text-match></prop-filter></filter></addressbook-query>';
+
+    expect(
+      await (await request(collection(), 'REPORT', 'editor', {}, query)).text(),
+    ).toContain(path);
+    const missing = query.replace(
+      '<text-match>Studio</text-match>',
+      '<is-not-defined/>',
+    );
+
+    expect(
+      await (
+        await request(collection(), 'REPORT', 'editor', {}, missing)
+      ).text(),
+    ).not.toContain(path);
+  });
 });

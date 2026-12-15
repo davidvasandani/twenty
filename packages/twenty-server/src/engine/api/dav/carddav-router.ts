@@ -237,7 +237,8 @@ const queryFilter = (report: DavElement) => {
 
     return (lines: string[]) => {
       const values = lines.filter(
-        (line) => line.split(/[:;]/, 1)[0].split('.').pop() === name,
+        (line) =>
+          line.split(/[:;]/, 1)[0].split('.').pop()?.toUpperCase() === name,
       );
 
       if (test?.name === 'is-not-defined') {
