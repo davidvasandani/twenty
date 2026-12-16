@@ -76,9 +76,30 @@ Twenty accepts and emits UTF-8 vCard 3.0 only. Both submitted and normalized car
 
 Use If-None-Match: * for creation. GET the canonical card and ETag after PUT because Twenty normalizes the data. Send that exact strong ETag in If-Match for edits and deletes. A wildcard is insufficient. Refetch on 412, supply a missing condition on 428, and reconcile identity or unique-field conflicts on 409. Do not blindly retry overwrites.
 
+## Run the CardDAV test client
+
+From the repository root with dependencies installed, point the client at the public origin of a test workspace. Use a separate DAV device login. The client discovers the People book through `/.well-known/carddav` and reports the number of visible cards. It requires HTTPS outside loopback and keeps credentials on the configured origin.
+
+```bash
+export CARDDAV_URL=https://contacts.example.org
+export CARDDAV_USERNAME=test-device
+read -rs -p 'Device password: ' CARDDAV_PASSWORD
+export CARDDAV_PASSWORD
+node --import tsx packages/twenty-server/scripts/carddav-e2e.ts
+```
+
+For a full round trip use a **disposable workspace** and a member with create, update and delete permissions. Writes can trigger real workflows. The client creates a unique Person, reads back labeled fields, edits the name, expects a stale write to fail with 412, checks two syncs for duplicates, then soft-deletes the Person and checks that it disappears. The Person remains in Twenty’s trash.
+
+```bash
+node --import tsx packages/twenty-server/scripts/carddav-e2e.ts --write
+unset CARDDAV_PASSWORD
+```
+
+In CI, supply the password as a masked environment secret and check the command's exit code. A failed check exits nonzero. The client attempts cleanup using the test UID and ETag. If interrupted or denied access, check the printed `e2e-<uuid>.vcf` filename against `cardDavHref` for a leftover test Person.
+
 ## Verification
 
-Run `npx jest --runInBand --config=packages/twenty-server/jest.config.mjs packages/twenty-server/src/engine/api/dav/__tests__/carddav.spec.ts` after building twenty-shared. This exercises the HTTP server with tsdav and a simulated workspace repository.
+Run `npx jest --runInBand --config=packages/twenty-server/jest.config.mjs packages/twenty-server/src/engine/api/dav/__tests__/carddav.spec.ts` after building twenty-shared. This runs the command-line client and protocol tests against the HTTP server with a simulated workspace repository.
 
 Physical Apple verification is pending. Use a disposable workspace behind the production-style TLS proxy.
 

@@ -18,3 +18,4 @@ Paths relative to packages/twenty-server unless marked repository root. Complete
 - [x] T006 [P] FR1–5 Exercise HTTP and codec behavior in src/engine/api/dav/__tests__/carddav.spec.ts.
 - [x] T007 [P] FR1/FR5 Document configuration and resync in docs/CARDDAV.md.
 - [ ] T008 FR5 Verify with Apple Contacts on iPhone and Mac and record results in docs/CARDDAV.md.
+- [x] T009 FR5 Provide a standalone client in scripts/carddav-e2e.ts and test discovery, writes, cleanup and resync over HTTP.

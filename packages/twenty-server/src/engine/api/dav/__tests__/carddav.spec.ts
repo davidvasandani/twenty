@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -5,6 +6,7 @@ import { type Server } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 
 import express from 'express';
 import { createDAVClient } from 'tsdav';
@@ -71,6 +73,7 @@ describe('People CardDAV', () => {
   let serverUrl: string;
   let directory: string;
   let file: string;
+  let simulatedFailure: 'discovery' | 'redirect' | 'readback' | undefined;
   const people = new Map<string, CardPerson>();
   const request = (
     path: string,
@@ -188,6 +191,31 @@ describe('People CardDAV', () => {
 
     const app = express();
 
+    app.use((request, response, next) => {
+      if (simulatedFailure === 'discovery' || simulatedFailure === 'redirect') {
+        if (request.path === '/.well-known/carddav') {
+          if (simulatedFailure === 'redirect') {
+            response.status(307).set('Location', 'https://[').end();
+            return;
+          }
+          request.socket.destroy();
+          return;
+        }
+        if (request.path === '/') {
+          request.url = '/dav/';
+        }
+      }
+      if (
+        simulatedFailure === 'readback' &&
+        request.method === 'REPORT' &&
+        people.size > 0
+      ) {
+        simulatedFailure = undefined;
+        response.sendStatus(503);
+        return;
+      }
+      next();
+    });
     app.use(createCardDavRouter(file, createPeopleBook(memberships, orm)));
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -195,6 +223,7 @@ describe('People CardDAV', () => {
   });
 
   beforeEach(async () => {
+    simulatedFailure = undefined;
     people.clear();
     await writeFile(
       file,
@@ -210,6 +239,103 @@ describe('People CardDAV', () => {
   afterAll(async () => {
     server.close();
     await rm(directory, { recursive: true });
+  });
+
+  const runClient = (username: string, args: string[] = [], url = serverUrl) =>
+    promisify(execFile)(
+      process.execPath,
+      [
+        '--import',
+        'tsx',
+        join(__dirname, '../../../../../scripts/carddav-e2e.ts'),
+        ...args,
+      ],
+      {
+        env: {
+          CARDDAV_URL: url,
+          CARDDAV_USERNAME: username,
+          CARDDAV_PASSWORD: PASSWORD,
+        },
+      },
+    );
+
+  it('runs the CLI read-only by default and removes only its own test Person in write mode', async () => {
+    const id = randomUUID();
+    const existing = {
+      id,
+      name: { firstName: 'Existing', lastName: 'Person' },
+      emails: null,
+      phones: null,
+    };
+
+    people.set(id, existing);
+
+    const { stdout } = await runClient('reader');
+
+    expect(stdout).toContain('Discovered People (1 cards)');
+    expect(stdout).not.toContain('Existing');
+
+    const result = await runClient('editor', ['--write']);
+
+    expect(result.stdout).toContain('Verified deletion after resync');
+    expect(people).toEqual(new Map([[id, existing]]));
+  });
+
+  it('exits unsuccessfully on denied writes and revoked credentials', async () => {
+    await expect(runClient('reader', ['--write'])).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('403'),
+    });
+    await expect(runClient('revoked')).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('401'),
+    });
+    expect(people.size).toBe(0);
+  });
+
+  it('cleans up the test Person if the first readback fails', async () => {
+    simulatedFailure = 'readback';
+
+    await expect(runClient('editor', ['--write'])).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('503'),
+    });
+    expect(people.size).toBe(0);
+  });
+
+  it.each(['discovery', 'redirect'] as const)(
+    'reports a broken %s even if the site root serves DAV',
+    async (failure) => {
+      simulatedFailure = failure;
+
+      expect((await request('/', 'PROPFIND')).status).toBe(207);
+      await expect(runClient('reader')).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining('CardDAV check failed'),
+      });
+    },
+  );
+
+  it('refuses to forward device credentials to a different discovery origin', async () => {
+    const redirect = express();
+
+    redirect.use((_request, response) =>
+      response.redirect(307, serverUrl + '/dav/'),
+    );
+    const proxy = redirect.listen(0, '127.0.0.1');
+
+    try {
+      await once(proxy, 'listening');
+      const origin =
+        'http://127.0.0.1:' + (proxy.address() as AddressInfo).port;
+
+      await expect(runClient('editor', [], origin)).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining('cross-origin'),
+      });
+    } finally {
+      proxy.close();
+    }
   });
 
   it('discovers and resyncs the same People book through an independent CardDAV client', async () => {
