@@ -5,3 +5,4 @@
 | [DAV hosting and workspace isolation](dav-hosting.md) | VAS-1366 · 7ba1-twenty-serve-peo | Adding another DAV service or checking discovery and member binding |
 | [People sync identity and vCard storage](people-carddav.md) | VAS-1366 · 7ba1-twenty-serve-peo | Extending contact fields or using the CardDAV test client to verify resync |
 | [Shared Life Events on People](shared-life-events.md) | d874-twenty-add-share | Checking shared history, participant access, replacement records or direct contact totals |
+| [Person gifts and preferences](person-gifts.md) | 144a-twenty-add-gift | Checking update permissions, concurrent list edits and contact export isolation |
