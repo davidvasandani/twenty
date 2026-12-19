@@ -208,6 +208,16 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       }),
     });
 
+    // Keep this outside field metadata so clients cannot supply a previous Person's identity.
+    if (tableName === 'person') {
+      tableSchema.columnDefinitions.push({
+        name: '_life_event_identity',
+        type: 'uuid',
+        isNullable: false,
+        default: 'gen_random_uuid()',
+      });
+    }
+
     await this.workspaceSchemaManagerService.tableManager.createTable({
       queryRunner,
       schemaName,
