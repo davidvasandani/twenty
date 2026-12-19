@@ -402,6 +402,7 @@ import { AddNumberPageLayoutFilterTypeFastInstanceCommand } from 'src/database/c
 import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797354464685-add-text-page-layout-filter-type';
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
 import { AddLifeEventFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797675064317-add-life-event';
+import { AddPersonGiftsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797700902051-add-person-gifts';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -806,4 +807,5 @@ export const INSTANCE_COMMANDS = [
   AddTextPageLayoutFilterTypeFastInstanceCommand,
   AddBooleanPageLayoutFilterTypeFastInstanceCommand,
   AddLifeEventFastInstanceCommand,
+  AddPersonGiftsFastInstanceCommand,
 ];

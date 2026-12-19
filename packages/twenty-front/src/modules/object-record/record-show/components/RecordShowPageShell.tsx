@@ -4,6 +4,7 @@ import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { LifeEvents } from '@/activities/life-events/LifeEvents';
+import { PersonGifts } from '@/activities/person-gifts/PersonGifts';
 import { TimelineActivityContext } from '@/activities/timeline-activities/contexts/TimelineActivityContext';
 import { RecordShowCommandMenu } from '@/command-menu-item/components/RecordShowCommandMenu';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -67,13 +68,14 @@ export const RecordShowPageShell = ({
     workspaceSurfaceRecordShowComponentInstanceId,
   );
 
-  const lifeEvents =
+  const showPersonDetails =
     objectNameSingular === StandardObjectNameSingular.Person &&
     !isLayoutCustomizationModeEnabled &&
     !loading &&
-    isDefined(record) ? (
-      <LifeEvents key={objectRecordId} personId={objectRecordId} />
-    ) : null;
+    isDefined(record);
+  const lifeEvents = showPersonDetails ? (
+    <LifeEvents key={objectRecordId} personId={objectRecordId} />
+  ) : null;
 
   const resourceEffect = (
     <RecordShowPageResourceEffect
@@ -142,6 +144,9 @@ export const RecordShowPageShell = ({
               recordId: objectRecordId,
             }}
           >
+            {showPersonDetails && !record?.deletedAt && (
+              <PersonGifts personId={objectRecordId} />
+            )}
             <PageLayoutRecordPageRenderer
               targetRecordIdentifier={{
                 id: objectRecordId,
