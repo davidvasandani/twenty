@@ -6,14 +6,23 @@ const LOGIN_PATH = '/auth/cloudflare-access';
 // These SPA routes navigate to /welcome client-side, without requesting the sign-in page.
 const WORKSPACE_PATH =
   /^\/(?:objects?|page|settings|developers|workflows?|agents?|home|chat|inbox|getting-started)(?:\/|$)/;
-// The SPA sends expired sessions to /welcome without a document request.
-// Keep /verify -> /welcome in the SPA so Twenty can finish two-factor login.
+// Failed exchanges and second-factor challenges both navigate to /welcome
+// in memory. Offer a retry without redirecting away from a pending challenge.
 const SESSION_RECOVERY = `<script>
-window.navigation?.addEventListener('currententrychange', ({ from }) => {
-  if (location.pathname !== '/welcome' || !from.url) return;
-  const previous = new URL(from.url).pathname;
-  if (previous !== '/welcome' && previous !== '/verify') {
-    location.replace('${LOGIN_PATH}');
+document.addEventListener('DOMContentLoaded', () => {
+  const retry = document.createElement('a');
+  retry.href = '${LOGIN_PATH}';
+  retry.textContent = 'Sign in with Cloudflare Access';
+  retry.style.cssText = 'position:fixed;top:12px;right:12px;z-index:1000;padding:8px 12px;border-radius:8px;background:#171717;color:white;font:14px system-ui;text-decoration:none';
+  const update = () => {
+    retry.hidden = location.pathname !== '/welcome';
+  };
+  update();
+  document.body.append(retry);
+  if (window.navigation) {
+    window.navigation.addEventListener('currententrychange', update);
+  } else {
+    new MutationObserver(update).observe(document.body, { childList: true, subtree: true });
   }
 });
 </script>`;
@@ -288,7 +297,28 @@ function install(app, config) {
     SESSION_RECOVERY + '</head>',
   );
 
+  const {
+    UserResolver,
+  } = require('./dist/engine/core-modules/user/user.resolver');
+
   // AUTH_PASSWORD_ENABLED hides the controls but does not guard the mutations.
+  function denyMutation(resolver, name) {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      resolver.prototype,
+      name,
+    );
+
+    if (!descriptor) throw new Error('Incompatible Twenty auth resolver');
+
+    UseGuards({ canActivate: () => false })(
+      resolver.prototype,
+      name,
+      descriptor,
+    );
+  }
+
+  // Self-service email changes would reassign the identity used by Access.
+  denyMutation(UserResolver, 'updateUserEmail');
   for (const name of [
     'signIn',
     'getLoginTokenFromCredentials',
@@ -297,18 +327,7 @@ function install(app, config) {
     'emailPasswordResetLink',
     'updatePasswordViaResetToken',
   ]) {
-    const descriptor = Object.getOwnPropertyDescriptor(
-      AuthResolver.prototype,
-      name,
-    );
-
-    if (!descriptor) throw new Error('Incompatible Twenty auth resolver');
-
-    UseGuards({ canActivate: () => false })(
-      AuthResolver.prototype,
-      name,
-      descriptor,
-    );
+    denyMutation(AuthResolver, name);
   }
 
   registerRoutes(app.getHttpAdapter().getInstance(), config, {

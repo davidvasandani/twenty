@@ -24,7 +24,10 @@ or query strings. Leave Twenty's own session and verification routes intact.
 Open / or /welcome and choose Continue. The owner can set up the workspace.
 Invite others by their exact email in Twenty. An invitation link alone is
 insufficient. SSO uses Twenty's own onboarding, one-time tokens and second
-factor. Sign out of both Twenty and Access before changing users.
+factor. The adapter disables self-service email changes because email is
+the account key. Sign out of both Twenty and Access before changing users.
+After session expiry or a failed exchange, use the sign-in link on /welcome
+to retry. The link leaves two-factor challenges in place.
 
 ## Verification
 
