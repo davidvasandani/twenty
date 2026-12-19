@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
 import { IconHistory, IconPlus } from 'twenty-ui/icon';
@@ -207,9 +208,9 @@ const HistoryContent = ({
               <StyledRow>
                 <Text weight="medium">{labels[event.type]}</Text>
                 <Text size="sm" color="secondary">
-                  {i18n.date(new Date(event.occurredOn + 'T00:00:00Z'), {
+                  {i18n.date(new Date(event.occurredOn), {
                     dateStyle: 'medium',
-                    timeZone: 'UTC',
+                    timeZone: doNotTranslate('UTC'),
                   })}
                 </Text>
               </StyledRow>

@@ -1,4 +1,5 @@
 import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
 import { REST_API_BASE_URL } from '@/apollo/constants/RestApiBaseUrl';
@@ -37,7 +38,7 @@ export const loadParticipants = async (
     signal,
   });
   if (!response.ok) {
-    throw new Error('Could not load participants');
+    throw new Error(doNotTranslate('Could not load participants'));
   }
   return response.json();
 };
