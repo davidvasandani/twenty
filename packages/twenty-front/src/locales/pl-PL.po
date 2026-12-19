@@ -2697,6 +2697,11 @@ msgstr "Dodaj regułę filtra"
 msgid "Add first filter"
 msgstr "Dodaj pierwszy filtr"
 
+#. js-lingui-id: TuULYW
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Add gift idea"
+msgstr ""
+
 #. js-lingui-id: 7K4Hxr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Add In-Reply-To"
@@ -5828,6 +5833,11 @@ msgstr "Oba"
 msgid "Bottom"
 msgstr "Dół"
 
+#. js-lingui-id: 8DIDYI
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Bought"
+msgstr ""
+
 #. js-lingui-id: MNHZwz
 #: src/modules/settings/unsubscribers/utils/getMessageSuppressionReasonBadge.ts
 msgid "Bounce"
@@ -6185,6 +6195,11 @@ msgstr "Widok Kalendarza"
 msgid "Calendar widget"
 msgstr "Widget kalendarza"
 
+#. js-lingui-id: 8hvxGX
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
@@ -6312,6 +6327,10 @@ msgid "Canada"
 msgstr "Kanada"
 
 #. js-lingui-id: dEgA5A
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/person-gifts/GiftForm.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 #: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -6677,6 +6696,11 @@ msgstr "Zmiany"
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
 msgid "Changes saved. Reload open Twenty tabs to apply the updated permissions. Reloading ends active calls and recordings."
 msgstr "Zmiany zapisano. Odśwież otwarte karty Twenty, aby zastosować zaktualizowane uprawnienia. Odświeżenie zakończy aktywne połączenia i nagrania."
+
+#. js-lingui-id: DYb2r2
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Changes were not saved. Check your access to this Person."
+msgstr ""
 
 #. js-lingui-id: oRH6Dq
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -7343,6 +7367,7 @@ msgid "Clipboard requires a secure connection (HTTPS). Please access this app ov
 msgstr "Schowek wymaga bezpiecznego połączenia (HTTPS). Otwórz tę aplikację przez HTTPS, aby włączyć kopiowanie."
 
 #. js-lingui-id: yz7wBu
+#: src/modules/activities/life-events/LifeEvents.tsx
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -8794,6 +8819,16 @@ msgstr "Nie udało się przyznać dostępu do multimediów. Spróbuj ponownie."
 msgid "Could not load Getting started."
 msgstr "Nie udało się wczytać sekcji Pierwsze kroki."
 
+#. js-lingui-id: XlQEOm
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Could not load gifts and preferences."
+msgstr ""
+
+#. js-lingui-id: +/inso
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Could not load life events. Reopen to retry."
+msgstr ""
+
 #. js-lingui-id: Y5qCpF
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview.ts
@@ -8860,6 +8895,16 @@ msgstr "Nie można było zareagować za pomocą {emoji}"
 msgid "Could not refresh components. Reload to see saved changes."
 msgstr "Nie udało się odświeżyć komponentów. Odśwież stronę, aby zobaczyć zapisane zmiany."
 
+#. js-lingui-id: aS5NAe
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Could not refresh gifts and preferences."
+msgstr ""
+
+#. js-lingui-id: FyWd6D
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Could not refresh life events. Showing the last saved history."
+msgstr ""
+
 #. js-lingui-id: w1HkE9
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Could not refresh validity token - reverted the instance type change."
@@ -8890,6 +8935,22 @@ msgstr "Nie udało się uruchomić wyszukiwania"
 #: src/modules/object-core/workflows/hooks/useRenameCoreWorkflow.ts
 msgid "Could not save workflow"
 msgstr "Nie udało się zapisać przepływu pracy"
+
+#. js-lingui-id: JDbWeL
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Could not save. Check the details and try again."
+msgstr ""
+
+#. js-lingui-id: 71fl2/
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Could not save. Check your access to everyone listed and try again."
+msgstr ""
+
+#. js-lingui-id: 1EOMfq
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Could not search people"
+msgstr ""
 
 #. js-lingui-id: g0DwAz
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
@@ -10542,6 +10603,7 @@ msgstr "usuń"
 #. js-lingui-id: cnGeoo
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -10773,6 +10835,11 @@ msgstr "Usuń pole"
 msgid "Delete Folder"
 msgstr "Usuń folder"
 
+#. js-lingui-id: rKWgD5
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Delete for everyone"
+msgstr ""
+
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterGroupOptionsDropdown.tsx
@@ -10884,6 +10951,11 @@ msgstr "Usuń kolumnę podsumowania"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuTabMenuContent.tsx
 msgid "Delete tab"
 msgstr "Usuń kartę"
+
+#. js-lingui-id: BZYDb3
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Delete this event from everyone’s history?"
+msgstr ""
 
 #. js-lingui-id: +RYIn9
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
@@ -11296,6 +11368,11 @@ msgstr "Czy widzisz powiadomienie testowe?"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "Czy tym razem je widzisz?"
+
+#. js-lingui-id: B9euqv
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Dinner"
+msgstr ""
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -11954,6 +12031,8 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -11967,6 +12046,12 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "Edytuj"
+
+#. js-lingui-id: N6j2JH
+#. placeholder {0}: gift.title
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Edit {0}"
+msgstr ""
 
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
@@ -12117,6 +12202,11 @@ msgstr "Edytuj sposób płatności, zobacz swoje faktury i więcej"
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Edytuj przypiętą kartę: {0}"
+
+#. js-lingui-id: hbgRxw
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Edit preferences"
+msgstr ""
 
 #. js-lingui-id: QJQd1J
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -12766,6 +12856,11 @@ msgstr "Wprowadź obiekt JSON"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Enter a JSON value"
 msgstr "Wprowadź wartość JSON"
+
+#. js-lingui-id: Ajgwis
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Enter a link starting with https:// or http://."
+msgstr ""
 
 #. js-lingui-id: 8Yr1fg
 #: src/pages/settings/ai/components/SettingsAiAssistantNameInput.tsx
@@ -15781,6 +15876,11 @@ msgstr "Postęp w sekcji Pierwsze kroki"
 msgid "Getting started steps"
 msgstr "Kroki pierwszego uruchomienia"
 
+#. js-lingui-id: 5AyGz4
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Gifts and preferences"
+msgstr ""
+
 #. js-lingui-id: XXtAx5
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
 msgid "GIN (full-text search and JSONB)"
@@ -15790,6 +15890,11 @@ msgstr "GIN (wyszukiwanie pełnotekstowe i JSONB)"
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "Autoryzacja GitHub nie powiodła się lub została odrzucona. Połącz ponownie swoje konto GitHub."
+
+#. js-lingui-id: 6DGeau
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Given"
+msgstr ""
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -15899,6 +16004,11 @@ msgstr "Goose"
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Grade on a scale"
 msgstr "Oceń w skali"
+
+#. js-lingui-id: xWj8Vq
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Graduation"
+msgstr ""
 
 #. js-lingui-id: nE5VAt
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
@@ -16621,6 +16731,11 @@ msgstr "Dane wejściowe człowieka"
 msgid "Hungarian"
 msgstr "węgierski"
 
+#. js-lingui-id: Yua72o
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "I took part"
+msgstr ""
+
 #. js-lingui-id: VNC0Db
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAiProviderListCard.tsx
 msgid "IAM credentials"
@@ -16684,6 +16799,11 @@ msgstr "Ikony"
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
 msgstr "ID"
+
+#. js-lingui-id: tWA9nu
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Idea"
+msgstr ""
 
 #. js-lingui-id: 06cbfQ
 #: src/modules/settings/security/components/sso/SettingsSsoOidcForm.tsx
@@ -17007,6 +17127,12 @@ msgstr "W tle"
 #: src/modules/settings/developers/utils/formatExpiration.ts
 msgid "In less than a day"
 msgstr "Za mniej niż jeden dzień"
+
+#. js-lingui-id: IGRm1H
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "In person"
+msgstr ""
 
 #. js-lingui-id: /LCAwL
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
@@ -18720,6 +18846,12 @@ msgstr "LibreChat"
 msgid "Licensee"
 msgstr "Licencjobiorca"
 
+#. js-lingui-id: P5pZmD
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Life events"
+msgstr ""
+
 #. js-lingui-id: bSylfz
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Lifecycle failures"
@@ -18865,6 +18997,7 @@ msgid "link"
 msgstr "link"
 
 #. js-lingui-id: yzF66j
+#: src/modules/activities/person-gifts/GiftForm.tsx
 #: src/modules/navigation-menu-item/common/utils/buildCreateNavigationMenuItemInput.ts
 #: src/modules/navigation-menu-item/display/link/utils/getLinkNavigationMenuItemLabel.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
@@ -19129,10 +19262,20 @@ msgstr "Ładowanie emoji"
 msgid "Loading events"
 msgstr "Ładowanie wydarzeń"
 
+#. js-lingui-id: QSoQY0
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Loading gifts…"
+msgstr ""
+
 #. js-lingui-id: IFQsdb
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "Loading jobs..."
 msgstr "Ładowanie zadań..."
+
+#. js-lingui-id: dRLCSv
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Loading life events…"
+msgstr ""
 
 #. js-lingui-id: s1MstR
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerMetricsGraph.tsx
@@ -19262,6 +19405,11 @@ msgstr "Zarejestruj nową transakcję (firma, kwota, etap, oczekiwana data zamkn
 msgid "Log console"
 msgstr "Konsola logów"
 
+#. js-lingui-id: c2FMSV
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Log event"
+msgstr ""
+
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -19302,6 +19450,11 @@ msgstr "Wylogowano"
 #: src/modules/settings/profile/devices/components/SettingsProfileDevicesSection.tsx
 msgid "Logged out all other devices"
 msgstr "Wylogowano wszystkie pozostałe urządzenia"
+
+#. js-lingui-id: omIiyh
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Logger took part"
+msgstr ""
 
 #. js-lingui-id: wuCnq1
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
@@ -21919,6 +22072,11 @@ msgstr "Nie znaleziono języków"
 msgid "No latest version found"
 msgstr "Nie znaleziono najnowszej wersji"
 
+#. js-lingui-id: zO/+zc
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "No life events yet. Log a call, visit or milestone."
+msgstr ""
+
 #. js-lingui-id: qtoOYG
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -22032,6 +22190,12 @@ msgstr "Nie znaleziono obiektów"
 msgid "No objects match your search"
 msgstr "Żadne obiekty nie pasują do Twojego wyszukiwania"
 
+#. js-lingui-id: VKdxQu
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "No open ideas"
+msgstr ""
+
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
 msgid "No operations found"
@@ -22048,6 +22212,11 @@ msgstr "Nie znaleziono opcji"
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/SubMatchingSelectInput.tsx
 msgid "No options found"
 msgstr "Nie znaleziono opcji"
+
+#. js-lingui-id: FZXrmo
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "No other people found"
+msgstr ""
 
 #. js-lingui-id: XRc1G9
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -22071,11 +22240,21 @@ msgstr "Nie zwrócono danych wyjściowych"
 msgid "No parameters"
 msgstr "Brak parametrów"
 
+#. js-lingui-id: kpfUOU
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "No past gifts"
+msgstr ""
+
 #. js-lingui-id: 5pSj4j
 #: src/modules/settings/billing/effect-components/EndTrialAfterPaymentMethodEffect.tsx
 #: src/modules/settings/billing/hooks/useEndSubscriptionTrialPeriod.ts
 msgid "No payment method found. Please update your billing details."
 msgstr "Nie znaleziono metody płatności. Proszę zaktualizować swoje dane rozliczeniowe."
+
+#. js-lingui-id: gXKo4V
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "No preferences yet"
+msgstr ""
 
 #. js-lingui-id: pRxlf6
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -22619,6 +22798,11 @@ msgstr "Niepusty adres"
 msgid "Not Found"
 msgstr "Nie znaleziono"
 
+#. js-lingui-id: pXJBJa
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Not in person"
+msgstr ""
+
 #. js-lingui-id: JQUXsv
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Not included"
@@ -22720,6 +22904,11 @@ msgstr "Niesynchronizowane"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Note"
 msgstr "Notatka"
+
+#. js-lingui-id: 1DBGsz
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Notes"
+msgstr ""
 
 #. js-lingui-id: 543eQ7
 #: src/modules/settings/billing/components/SettingsBillingLimitForm.tsx
@@ -23008,10 +23197,20 @@ msgstr "Ustawienia uprawnień obiektów i pól"
 msgid "Objects, fields and indexes that shape your records."
 msgstr "Obiekty, pola i indeksy kształtujące Twoje rekordy."
 
+#. js-lingui-id: BoUafA
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Occasion"
+msgstr ""
+
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
 msgstr "Wystąpiło o"
+
+#. js-lingui-id: zOPieP
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Occurrence date"
+msgstr ""
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -23247,6 +23446,11 @@ msgstr "Tylko data i uczestnicy zostaną udostępnieni twojemu zespołowi."
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
 msgstr "Włączaj tylko dla kroków, które można bezpiecznie uruchomić dwukrotnie: nieudana próba mogła już zapisać dane lub wysłać wiadomości."
 
+#. js-lingui-id: a8KKCe
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Only events you took part in count as direct contact. Members who can see everyone listed can read this event."
+msgstr ""
+
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Only for a formula that reads its own record"
@@ -23435,6 +23639,11 @@ msgstr "Otwórz Pierwsze kroki"
 msgid "Open Gmail"
 msgstr "Otwórz Gmail"
 
+#. js-lingui-id: UT8xXj
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Open ideas"
+msgstr ""
+
 #. js-lingui-id: C39K59
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 msgid "Open in"
@@ -23463,6 +23672,7 @@ msgid "Open in side panel"
 msgstr "Otwórz w panelu bocznym"
 
 #. js-lingui-id: x57cJf
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/advanced-text-editor/components/LinkBubbleMenu.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 msgid "Open link"
@@ -23815,6 +24025,7 @@ msgid "Original message unavailable"
 msgstr "Oryginalna wiadomość jest niedostępna"
 
 #. js-lingui-id: /IX/7x
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -24250,6 +24461,11 @@ msgstr "Zaległa płatność"
 msgid "Past Due"
 msgstr "Zaległa płatność"
 
+#. js-lingui-id: QEGTsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Past gifts"
+msgstr ""
+
 #. js-lingui-id: ENlZ6C
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
 msgid "Paste a key from your {connectionProviderDisplayName} settings. It is stored encrypted."
@@ -24348,6 +24564,7 @@ msgid "Pending"
 msgstr "Oczekujące"
 
 #. js-lingui-id: 1wdjme
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -24905,6 +25122,12 @@ msgstr "Preinstaluj w nowych przestrzeniach roboczych"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Pre-installed only"
 msgstr "Tylko preinstalowane"
+
+#. js-lingui-id: Q6hhn8
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Preferences"
+msgstr ""
 
 #. js-lingui-id: 0Lqxjs
 #: src/modules/auth/sign-in-up/constants/WorkspaceActivationMessages.tsx
@@ -26292,6 +26515,7 @@ msgid "Release & transfer to this server"
 msgstr "Zwolnij i przenieś na ten serwer"
 
 #. js-lingui-id: HpK/8d
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -26383,6 +26607,11 @@ msgstr "Usuń {label}"
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
 msgid "Remove {label}, {description}"
 msgstr "Usuń {label}, {description}"
+
+#. js-lingui-id: HLazKQ
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Remove {name}"
+msgstr ""
 
 #. js-lingui-id: 7RLmNA
 #: src/modules/settings/security/components/SettingsSecurityIframeOriginsTable.tsx
@@ -27069,6 +27298,8 @@ msgstr "Retencja"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/ai-chat/components/AiChatErrorMessage.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingAudioPlayer.tsx
@@ -27626,6 +27857,21 @@ msgstr "Zapisz jako nowy widok"
 msgid "Save campaign"
 msgstr "Zapisz kampanię"
 
+#. js-lingui-id: y3aU20
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Save changes"
+msgstr ""
+
+#. js-lingui-id: bq+1BU
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Save event"
+msgstr ""
+
+#. js-lingui-id: BNJprr
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Save gift"
+msgstr ""
+
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
 msgid "Save item"
@@ -27635,6 +27881,11 @@ msgstr "Zapisz element"
 #: src/modules/layout-customization/hooks/useEnterLayoutCustomizationMode.ts
 msgid "Save or cancel dashboard changes before editing the layout."
 msgstr "Zapisz lub anuluj zmiany w kokpicie przed edycją układu."
+
+#. js-lingui-id: 0GR6t6
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Save preferences"
+msgstr ""
 
 #. js-lingui-id: haaI+P
 #: src/modules/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton.tsx
@@ -28127,6 +28378,11 @@ msgstr "Szukaj opcji"
 msgid "Search or ask..."
 msgstr "Wyszukaj lub zapytaj..."
 
+#. js-lingui-id: l9vi1F
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Search people"
+msgstr ""
+
 #. js-lingui-id: IMeaSJ
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
@@ -28268,6 +28524,12 @@ msgstr "Wyszukiwanie w internecie"
 msgid "Searching the web for {query}"
 msgstr "Wyszukiwanie w internecie {query}"
 
+#. js-lingui-id: SBTElJ
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Searching…"
+msgstr ""
+
 #. js-lingui-id: Y00a9G
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "seat"
@@ -28319,6 +28581,11 @@ msgstr "Drugi"
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Secondary Links"
 msgstr "Linki dodatkowe"
+
+#. js-lingui-id: R3eyDB
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Secondhand"
+msgstr ""
 
 #. js-lingui-id: V+rJKF
 #: src/modules/settings/billing/constants/UsageLimitPeriodUnitLabels.ts
@@ -29666,6 +29933,11 @@ msgstr "Pokaż podgląd wiadomości"
 msgid "Show more"
 msgstr "Pokaż więcej"
 
+#. js-lingui-id: ppFHcV
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Show more people"
+msgstr ""
+
 #. js-lingui-id: wdogIE
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
@@ -29865,6 +30137,11 @@ msgstr "Rozmiar"
 #: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "Rozmiar interfejsu lub domyślny rozmiar obszaru roboczego"
+
+#. js-lingui-id: wd2tJp
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Sizes, favorite snacks, foods to avoid"
+msgstr ""
 
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -30105,6 +30382,11 @@ msgstr "Niektóre rekordy"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "Niektóre wybrane kalendarze nie są już dostępne."
+
+#. js-lingui-id: jz4F0K
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Someone changed this list. Reload to see their changes."
+msgstr ""
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -30519,6 +30801,8 @@ msgid "Statistics"
 msgstr "Statystyki"
 
 #. js-lingui-id: uAQUqI
+#: src/modules/activities/person-gifts/GiftForm.tsx
+#: src/modules/activities/person-gifts/GiftForm.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
@@ -30961,6 +31245,7 @@ msgid "Summarize what changed on Acme this week"
 msgstr "Podsumuj, co zmieniło się w Acme w tym tygodniu"
 
 #. js-lingui-id: dXoieq
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/object-record/record-column-lookup/utils/getRecordFieldColumnHeader.ts
 msgid "Summary"
 msgstr "Podsumowanie"
@@ -32398,6 +32683,11 @@ msgstr "To urządzenie"
 msgid "This evening"
 msgstr "Dziś wieczorem"
 
+#. js-lingui-id: j/g3P3
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "This event changed. Reopen the history to see the latest version."
+msgstr ""
+
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file cannot be previewed because it is hosted locally."
@@ -32463,6 +32753,11 @@ msgstr "To jest bieżący klucz podpisujący. Jego unieważnienie spowoduje unie
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
 msgid "This key should be set through body input"
 msgstr "Ten klucz powinien być ustawiony przez body"
+
+#. js-lingui-id: 1fzeI9
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "This list has reached the limit of 500 gifts, including past gifts."
+msgstr ""
 
 #. js-lingui-id: 3Xb+Zj
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -32891,6 +33186,7 @@ msgstr "tytuł"
 #. js-lingui-id: MHrjPM
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
+#: src/modules/activities/person-gifts/GiftForm.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Title"
@@ -33614,6 +33910,7 @@ msgid "Two-factor authentication was reset for this workspace. Set it up again f
 msgstr "Uwierzytelnianie dwuskładnikowe zostało zresetowane dla tej przestrzeni roboczej. Skonfiguruj je ponownie w Ustawieniach, w sekcji Profil."
 
 #. js-lingui-id: +zy2Nq
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -34065,6 +34362,14 @@ msgstr "Odblokuj funkcje premium, takie jak SSO, bezpieczeństwo na poziomie wie
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "Unnamed API Key"
 msgstr "Nienazwany klucz API"
+
+#. js-lingui-id: ie4mx+
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Unnamed person"
+msgstr ""
 
 #. js-lingui-id: a3Hy65
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -35285,6 +35590,11 @@ msgstr "widok"
 msgid "View"
 msgstr "Widok"
 
+#. js-lingui-id: zUP5i1
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "View {name} in a new tab"
+msgstr ""
+
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
 msgid "View AI usage breakdown"
@@ -35482,6 +35792,11 @@ msgstr "Widoczne grupy"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 msgid "Visible to you"
 msgstr "Widoczne dla Ciebie"
+
+#. js-lingui-id: ItnLvW
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Visit"
+msgstr ""
 
 #. js-lingui-id: 6n7jtr
 #: src/pages/settings/data-model/SettingsObjects.tsx
@@ -36890,6 +37205,11 @@ msgstr "Zachowujesz rozliczenie {currentIntervalAdjective} w planie {currentPlan
 msgid "You stay on the {currentPlanLabel} plan."
 msgstr "Pozostajesz przy planie {currentPlanLabel}."
 
+#. js-lingui-id: bXpzXj
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "You took part"
+msgstr ""
+
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You will be charged {priceLabel}."
@@ -37003,6 +37323,11 @@ msgstr "Twoje konwersacje z {recordName} pojawią się tutaj."
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "Your details"
 msgstr "Twoje dane"
+
+#. js-lingui-id: /HnJ0/
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Your direct contacts · {directCount}"
+msgstr ""
 
 #. js-lingui-id: gUv6/H
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts

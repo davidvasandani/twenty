@@ -2697,6 +2697,11 @@ msgstr "필터 규칙 추가"
 msgid "Add first filter"
 msgstr "첫 번째 필터 추가"
 
+#. js-lingui-id: TuULYW
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Add gift idea"
+msgstr ""
+
 #. js-lingui-id: 7K4Hxr
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Add In-Reply-To"
@@ -5828,6 +5833,11 @@ msgstr "두 가지 모두"
 msgid "Bottom"
 msgstr "아래"
 
+#. js-lingui-id: 8DIDYI
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Bought"
+msgstr ""
+
 #. js-lingui-id: MNHZwz
 #: src/modules/settings/unsubscribers/utils/getMessageSuppressionReasonBadge.ts
 msgid "Bounce"
@@ -6185,6 +6195,11 @@ msgstr "캘린더 보기"
 msgid "Calendar widget"
 msgstr "캘린더 위젯"
 
+#. js-lingui-id: 8hvxGX
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
@@ -6312,6 +6327,10 @@ msgid "Canada"
 msgstr "캐나다"
 
 #. js-lingui-id: dEgA5A
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/person-gifts/GiftForm.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 #: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -6677,6 +6696,11 @@ msgstr "변경 사항"
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
 msgid "Changes saved. Reload open Twenty tabs to apply the updated permissions. Reloading ends active calls and recordings."
 msgstr "변경 사항이 저장되었습니다. 업데이트된 권한을 적용하려면 열려 있는 Twenty 탭을 새로고침하세요. 새로고침하면 진행 중인 통화와 녹음이 종료됩니다."
+
+#. js-lingui-id: DYb2r2
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Changes were not saved. Check your access to this Person."
+msgstr ""
 
 #. js-lingui-id: oRH6Dq
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -7343,6 +7367,7 @@ msgid "Clipboard requires a secure connection (HTTPS). Please access this app ov
 msgstr "클립보드는 보안 연결(HTTPS)이 필요합니다. 복사 기능을 사용하려면 이 앱에 HTTPS를 통해 접속하세요."
 
 #. js-lingui-id: yz7wBu
+#: src/modules/activities/life-events/LifeEvents.tsx
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -8794,6 +8819,16 @@ msgstr "미디어 액세스를 허용할 수 없습니다. 다시 시도하세�
 msgid "Could not load Getting started."
 msgstr "시작하기를 불러올 수 없습니다."
 
+#. js-lingui-id: XlQEOm
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Could not load gifts and preferences."
+msgstr ""
+
+#. js-lingui-id: +/inso
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Could not load life events. Reopen to retry."
+msgstr ""
+
 #. js-lingui-id: Y5qCpF
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview.ts
@@ -8860,6 +8895,16 @@ msgstr "{emoji}로 반응할 수 없습니다"
 msgid "Could not refresh components. Reload to see saved changes."
 msgstr "구성 요소를 새로 고칠 수 없습니다. 저장된 변경 사항을 보려면 다시 로드하세요."
 
+#. js-lingui-id: aS5NAe
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Could not refresh gifts and preferences."
+msgstr ""
+
+#. js-lingui-id: FyWd6D
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Could not refresh life events. Showing the last saved history."
+msgstr ""
+
 #. js-lingui-id: w1HkE9
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Could not refresh validity token - reverted the instance type change."
@@ -8890,6 +8935,22 @@ msgstr "조회 작업을 실행할 수 없습니다."
 #: src/modules/object-core/workflows/hooks/useRenameCoreWorkflow.ts
 msgid "Could not save workflow"
 msgstr "워크플로를 저장할 수 없습니다"
+
+#. js-lingui-id: JDbWeL
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Could not save. Check the details and try again."
+msgstr ""
+
+#. js-lingui-id: 71fl2/
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Could not save. Check your access to everyone listed and try again."
+msgstr ""
+
+#. js-lingui-id: 1EOMfq
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Could not search people"
+msgstr ""
 
 #. js-lingui-id: g0DwAz
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
@@ -10542,6 +10603,7 @@ msgstr "삭제"
 #. js-lingui-id: cnGeoo
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -10773,6 +10835,11 @@ msgstr "필드 삭제"
 msgid "Delete Folder"
 msgstr "폴더 삭제"
 
+#. js-lingui-id: rKWgD5
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Delete for everyone"
+msgstr ""
+
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterGroupOptionsDropdown.tsx
@@ -10884,6 +10951,11 @@ msgstr "요약 열 삭제"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuTabMenuContent.tsx
 msgid "Delete tab"
 msgstr "탭 삭제"
+
+#. js-lingui-id: BZYDb3
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Delete this event from everyone’s history?"
+msgstr ""
 
 #. js-lingui-id: +RYIn9
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
@@ -11296,6 +11368,11 @@ msgstr "테스트 알림이 표시되었나요?"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "이번에는 표시되었나요?"
+
+#. js-lingui-id: B9euqv
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Dinner"
+msgstr ""
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -11954,6 +12031,8 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -11967,6 +12046,12 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "편집"
+
+#. js-lingui-id: N6j2JH
+#. placeholder {0}: gift.title
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Edit {0}"
+msgstr ""
 
 #. js-lingui-id: BD+87y
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
@@ -12117,6 +12202,11 @@ msgstr "결제 방법 편집, 송장 확인 등"
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "고정된 탭 편집: {0}"
+
+#. js-lingui-id: hbgRxw
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Edit preferences"
+msgstr ""
 
 #. js-lingui-id: QJQd1J
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
@@ -12766,6 +12856,11 @@ msgstr "JSON 객체를 입력하세요"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Enter a JSON value"
 msgstr "JSON 값 입력"
+
+#. js-lingui-id: Ajgwis
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Enter a link starting with https:// or http://."
+msgstr ""
 
 #. js-lingui-id: 8Yr1fg
 #: src/pages/settings/ai/components/SettingsAiAssistantNameInput.tsx
@@ -15781,6 +15876,11 @@ msgstr "시작하기 진행 상황"
 msgid "Getting started steps"
 msgstr "시작하기 단계"
 
+#. js-lingui-id: 5AyGz4
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Gifts and preferences"
+msgstr ""
+
 #. js-lingui-id: XXtAx5
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
 msgid "GIN (full-text search and JSONB)"
@@ -15790,6 +15890,11 @@ msgstr "GIN (전문 검색 및 JSONB)"
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "GitHub 권한 부여가 실패했거나 거부되었습니다. GitHub 계정을 다시 연결하세요."
+
+#. js-lingui-id: 6DGeau
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Given"
+msgstr ""
 
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -15899,6 +16004,11 @@ msgstr "Goose"
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Grade on a scale"
 msgstr "척도로 평가"
+
+#. js-lingui-id: xWj8Vq
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Graduation"
+msgstr ""
 
 #. js-lingui-id: nE5VAt
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
@@ -16621,6 +16731,11 @@ msgstr "사람 입력"
 msgid "Hungarian"
 msgstr "헝가리어"
 
+#. js-lingui-id: Yua72o
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "I took part"
+msgstr ""
+
 #. js-lingui-id: VNC0Db
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAiProviderListCard.tsx
 msgid "IAM credentials"
@@ -16684,6 +16799,11 @@ msgstr "아이콘"
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
 msgstr "ID"
+
+#. js-lingui-id: tWA9nu
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Idea"
+msgstr ""
 
 #. js-lingui-id: 06cbfQ
 #: src/modules/settings/security/components/sso/SettingsSsoOidcForm.tsx
@@ -17007,6 +17127,12 @@ msgstr "백그라운드에서"
 #: src/modules/settings/developers/utils/formatExpiration.ts
 msgid "In less than a day"
 msgstr "하루 미만 후"
+
+#. js-lingui-id: IGRm1H
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "In person"
+msgstr ""
 
 #. js-lingui-id: /LCAwL
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
@@ -18720,6 +18846,12 @@ msgstr "LibreChat"
 msgid "Licensee"
 msgstr "라이선스 보유자"
 
+#. js-lingui-id: P5pZmD
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Life events"
+msgstr ""
+
 #. js-lingui-id: bSylfz
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Lifecycle failures"
@@ -18865,6 +18997,7 @@ msgid "link"
 msgstr "링크"
 
 #. js-lingui-id: yzF66j
+#: src/modules/activities/person-gifts/GiftForm.tsx
 #: src/modules/navigation-menu-item/common/utils/buildCreateNavigationMenuItemInput.ts
 #: src/modules/navigation-menu-item/display/link/utils/getLinkNavigationMenuItemLabel.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
@@ -19129,10 +19262,20 @@ msgstr "이모지 로드 중"
 msgid "Loading events"
 msgstr "이벤트 로드 중"
 
+#. js-lingui-id: QSoQY0
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Loading gifts…"
+msgstr ""
+
 #. js-lingui-id: IFQsdb
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "Loading jobs..."
 msgstr "작업 로드 중..."
+
+#. js-lingui-id: dRLCSv
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Loading life events…"
+msgstr ""
 
 #. js-lingui-id: s1MstR
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerMetricsGraph.tsx
@@ -19262,6 +19405,11 @@ msgstr "새 거래를 기록하세요 (회사, 금액, 단계, 예상 종결일)
 msgid "Log console"
 msgstr "로그 콘솔"
 
+#. js-lingui-id: c2FMSV
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Log event"
+msgstr ""
+
 #. js-lingui-id: FgAxTj
 #: src/modules/auth/sign-in-up/components/WorkspaceSelectionFooter.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -19302,6 +19450,11 @@ msgstr "로그아웃됨"
 #: src/modules/settings/profile/devices/components/SettingsProfileDevicesSection.tsx
 msgid "Logged out all other devices"
 msgstr "다른 모든 기기에서 로그아웃되었습니다."
+
+#. js-lingui-id: omIiyh
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Logger took part"
+msgstr ""
 
 #. js-lingui-id: wuCnq1
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
@@ -21919,6 +22072,11 @@ msgstr "언어를 찾을 수 없습니다"
 msgid "No latest version found"
 msgstr "최신 버전을 찾을 수 없음"
 
+#. js-lingui-id: zO/+zc
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "No life events yet. Log a call, visit or milestone."
+msgstr ""
+
 #. js-lingui-id: qtoOYG
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -22032,6 +22190,12 @@ msgstr "객체를 찾을 수 없습니다"
 msgid "No objects match your search"
 msgstr "검색 조건에 맞는 객체 없음"
 
+#. js-lingui-id: VKdxQu
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "No open ideas"
+msgstr ""
+
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
 msgid "No operations found"
@@ -22048,6 +22212,11 @@ msgstr "옵션을 찾을 수 없음"
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/SubMatchingSelectInput.tsx
 msgid "No options found"
 msgstr "옵션을 찾을 수 없음"
+
+#. js-lingui-id: FZXrmo
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "No other people found"
+msgstr ""
 
 #. js-lingui-id: XRc1G9
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -22071,11 +22240,21 @@ msgstr "반환된 출력 없음"
 msgid "No parameters"
 msgstr "매개변수 없음"
 
+#. js-lingui-id: kpfUOU
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "No past gifts"
+msgstr ""
+
 #. js-lingui-id: 5pSj4j
 #: src/modules/settings/billing/effect-components/EndTrialAfterPaymentMethodEffect.tsx
 #: src/modules/settings/billing/hooks/useEndSubscriptionTrialPeriod.ts
 msgid "No payment method found. Please update your billing details."
 msgstr "결제 수단을 찾을 수 없습니다. 청구 정보를 업데이트하세요."
+
+#. js-lingui-id: gXKo4V
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "No preferences yet"
+msgstr ""
 
 #. js-lingui-id: pRxlf6
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -22619,6 +22798,11 @@ msgstr "주소가 비어 있지 않음"
 msgid "Not Found"
 msgstr "찾을 수 없음"
 
+#. js-lingui-id: pXJBJa
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Not in person"
+msgstr ""
+
 #. js-lingui-id: JQUXsv
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Not included"
@@ -22720,6 +22904,11 @@ msgstr "동기화되지 않음"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Note"
 msgstr "노트"
+
+#. js-lingui-id: 1DBGsz
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Notes"
+msgstr ""
 
 #. js-lingui-id: 543eQ7
 #: src/modules/settings/billing/components/SettingsBillingLimitForm.tsx
@@ -23008,10 +23197,20 @@ msgstr "객체 및 필드 권한 설정"
 msgid "Objects, fields and indexes that shape your records."
 msgstr "레코드를 구성하는 객체, 필드 및 인덱스입니다."
 
+#. js-lingui-id: BoUafA
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Occasion"
+msgstr ""
+
 #. js-lingui-id: tSPnfm
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Occurred at"
 msgstr "발생 시각"
+
+#. js-lingui-id: zOPieP
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Occurrence date"
+msgstr ""
 
 #. js-lingui-id: BwJKBw
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
@@ -23247,6 +23446,11 @@ msgstr "날짜 및 참가자만 팀과 공유됩니다."
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
 msgstr "두 번 실행해도 안전한 단계에만 활성화하세요. 실패한 시도가 이미 데이터를 기록했거나 메시지를 전송했을 수 있습니다."
 
+#. js-lingui-id: a8KKCe
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Only events you took part in count as direct contact. Members who can see everyone listed can read this event."
+msgstr ""
+
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "Only for a formula that reads its own record"
@@ -23435,6 +23639,11 @@ msgstr "시작하기 열기"
 msgid "Open Gmail"
 msgstr "Gmail 열기"
 
+#. js-lingui-id: UT8xXj
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Open ideas"
+msgstr ""
+
 #. js-lingui-id: C39K59
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
 msgid "Open in"
@@ -23463,6 +23672,7 @@ msgid "Open in side panel"
 msgstr "사이드 패널에서 열기"
 
 #. js-lingui-id: x57cJf
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/advanced-text-editor/components/LinkBubbleMenu.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 msgid "Open link"
@@ -23815,6 +24025,7 @@ msgid "Original message unavailable"
 msgstr "원본 메시지를 사용할 수 없음"
 
 #. js-lingui-id: /IX/7x
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -24250,6 +24461,11 @@ msgstr "연체"
 msgid "Past Due"
 msgstr "연체"
 
+#. js-lingui-id: QEGTsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Past gifts"
+msgstr ""
+
 #. js-lingui-id: ENlZ6C
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
 msgid "Paste a key from your {connectionProviderDisplayName} settings. It is stored encrypted."
@@ -24348,6 +24564,7 @@ msgid "Pending"
 msgstr "보류 중"
 
 #. js-lingui-id: 1wdjme
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -24905,6 +25122,12 @@ msgstr "새 워크스페이스에 사전 설치"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Pre-installed only"
 msgstr "사전 설치된 항목만"
+
+#. js-lingui-id: Q6hhn8
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Preferences"
+msgstr ""
 
 #. js-lingui-id: 0Lqxjs
 #: src/modules/auth/sign-in-up/constants/WorkspaceActivationMessages.tsx
@@ -26292,6 +26515,7 @@ msgid "Release & transfer to this server"
 msgstr "해제하고 이 서버로 이전"
 
 #. js-lingui-id: HpK/8d
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -26383,6 +26607,11 @@ msgstr "{label} 제거"
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
 msgid "Remove {label}, {description}"
 msgstr "{label}, {description} 제거"
+
+#. js-lingui-id: HLazKQ
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Remove {name}"
+msgstr ""
 
 #. js-lingui-id: 7RLmNA
 #: src/modules/settings/security/components/SettingsSecurityIframeOriginsTable.tsx
@@ -27069,6 +27298,8 @@ msgstr "보존 기간"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+#: src/modules/activities/person-gifts/PersonGifts.tsx
 #: src/modules/ai-chat/components/AiChatErrorMessage.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingAudioPlayer.tsx
@@ -27626,6 +27857,21 @@ msgstr "새 보기로 저장"
 msgid "Save campaign"
 msgstr "캠페인 저장하기"
 
+#. js-lingui-id: y3aU20
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Save changes"
+msgstr ""
+
+#. js-lingui-id: bq+1BU
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Save event"
+msgstr ""
+
+#. js-lingui-id: BNJprr
+#: src/modules/activities/person-gifts/GiftForm.tsx
+msgid "Save gift"
+msgstr ""
+
 #. js-lingui-id: VenpPu
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton.tsx
 msgid "Save item"
@@ -27635,6 +27881,11 @@ msgstr "항목 저장"
 #: src/modules/layout-customization/hooks/useEnterLayoutCustomizationMode.ts
 msgid "Save or cancel dashboard changes before editing the layout."
 msgstr "레이아웃을 편집하기 전에 대시보드 변경 사항을 저장하거나 취소하세요."
+
+#. js-lingui-id: 0GR6t6
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Save preferences"
+msgstr ""
 
 #. js-lingui-id: haaI+P
 #: src/modules/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton.tsx
@@ -28127,6 +28378,11 @@ msgstr "검색 옵션"
 msgid "Search or ask..."
 msgstr "검색 또는 질문..."
 
+#. js-lingui-id: l9vi1F
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Search people"
+msgstr ""
+
 #. js-lingui-id: IMeaSJ
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
@@ -28268,6 +28524,12 @@ msgstr "웹 검색 중"
 msgid "Searching the web for {query}"
 msgstr "웹에서 {query} 검색 중"
 
+#. js-lingui-id: SBTElJ
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Searching…"
+msgstr ""
+
 #. js-lingui-id: Y00a9G
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "seat"
@@ -28319,6 +28581,11 @@ msgstr "둘째"
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Secondary Links"
 msgstr "보조 링크"
+
+#. js-lingui-id: R3eyDB
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Secondhand"
+msgstr ""
 
 #. js-lingui-id: V+rJKF
 #: src/modules/settings/billing/constants/UsageLimitPeriodUnitLabels.ts
@@ -29666,6 +29933,11 @@ msgstr "메시지 미리보기 표시"
 msgid "Show more"
 msgstr "더 보기"
 
+#. js-lingui-id: ppFHcV
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Show more people"
+msgstr ""
+
 #. js-lingui-id: wdogIE
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
@@ -29865,6 +30137,11 @@ msgstr "크기"
 #: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "인터페이스 크기 또는 워크스페이스 기본값"
+
+#. js-lingui-id: wd2tJp
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Sizes, favorite snacks, foods to avoid"
+msgstr ""
 
 #. js-lingui-id: Nbjq/v
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -30105,6 +30382,11 @@ msgstr "일부 레코드"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "선택한 일부 캘린더를 더 이상 사용할 수 없습니다."
+
+#. js-lingui-id: jz4F0K
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "Someone changed this list. Reload to see their changes."
+msgstr ""
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -30519,6 +30801,8 @@ msgid "Statistics"
 msgstr "통계"
 
 #. js-lingui-id: uAQUqI
+#: src/modules/activities/person-gifts/GiftForm.tsx
+#: src/modules/activities/person-gifts/GiftForm.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
@@ -30961,6 +31245,7 @@ msgid "Summarize what changed on Acme this week"
 msgstr "이번 주 Acme에서 변경된 내용 요약"
 
 #. js-lingui-id: dXoieq
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/object-record/record-column-lookup/utils/getRecordFieldColumnHeader.ts
 msgid "Summary"
 msgstr "요약"
@@ -32398,6 +32683,11 @@ msgstr "이 기기"
 msgid "This evening"
 msgstr "오늘 저녁"
 
+#. js-lingui-id: j/g3P3
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "This event changed. Reopen the history to see the latest version."
+msgstr ""
+
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
 msgid "This file cannot be previewed because it is hosted locally."
@@ -32463,6 +32753,11 @@ msgstr "현재 서명 키입니다. 이를 취소하면 이 키로 서명된 모
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
 msgid "This key should be set through body input"
 msgstr "이 키는 본문 입력을 통해 설정해야 합니다"
+
+#. js-lingui-id: 1fzeI9
+#: src/modules/activities/person-gifts/PersonGifts.tsx
+msgid "This list has reached the limit of 500 gifts, including past gifts."
+msgstr ""
 
 #. js-lingui-id: 3Xb+Zj
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -32891,6 +33186,7 @@ msgstr "제목"
 #. js-lingui-id: MHrjPM
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
+#: src/modules/activities/person-gifts/GiftForm.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Title"
@@ -33614,6 +33910,7 @@ msgid "Two-factor authentication was reset for this workspace. Set it up again f
 msgstr "이 워크스페이스의 이중 인증이 재설정되었습니다. 설정의 프로필에서 다시 설정하세요."
 
 #. js-lingui-id: +zy2Nq
+#: src/modules/activities/life-events/LifeEventForm.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementDetailsModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -34065,6 +34362,14 @@ msgstr "SSO, 행 수준 보안, 감사 로그 등의 프리미엄 기능을 이�
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 msgid "Unnamed API Key"
 msgstr "이름 없는 API 키"
+
+#. js-lingui-id: ie4mx+
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEventForm.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Unnamed person"
+msgstr ""
 
 #. js-lingui-id: a3Hy65
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -35285,6 +35590,11 @@ msgstr "보기"
 msgid "View"
 msgstr "보기"
 
+#. js-lingui-id: zUP5i1
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "View {name} in a new tab"
+msgstr ""
+
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
 msgid "View AI usage breakdown"
@@ -35482,6 +35792,11 @@ msgstr "표시 그룹"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 msgid "Visible to you"
 msgstr "귀하에게 보임"
+
+#. js-lingui-id: ItnLvW
+#: src/modules/activities/life-events/LifeEventForm.tsx
+msgid "Visit"
+msgstr ""
 
 #. js-lingui-id: 6n7jtr
 #: src/pages/settings/data-model/SettingsObjects.tsx
@@ -36890,6 +37205,11 @@ msgstr "{currentPlanLabel} 플랜에서 {currentIntervalAdjective} 청구를 유
 msgid "You stay on the {currentPlanLabel} plan."
 msgstr "{currentPlanLabel} 플랜을 유지합니다."
 
+#. js-lingui-id: bXpzXj
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "You took part"
+msgstr ""
+
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You will be charged {priceLabel}."
@@ -37003,6 +37323,11 @@ msgstr "{recordName}과의 대화가 여기에 표시됩니다."
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "Your details"
 msgstr "귀하의 정보"
+
+#. js-lingui-id: /HnJ0/
+#: src/modules/activities/life-events/LifeEvents.tsx
+msgid "Your direct contacts · {directCount}"
+msgstr ""
 
 #. js-lingui-id: gUv6/H
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
