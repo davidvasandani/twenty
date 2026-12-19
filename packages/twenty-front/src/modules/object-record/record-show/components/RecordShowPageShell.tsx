@@ -1,7 +1,9 @@
 import { type ErrorLike } from '@apollo/client';
 import { type ReactNode } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { LifeEvents } from '@/activities/life-events/LifeEvents';
 import { TimelineActivityContext } from '@/activities/timeline-activities/contexts/TimelineActivityContext';
 import { RecordShowCommandMenu } from '@/command-menu-item/components/RecordShowCommandMenu';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -65,6 +67,14 @@ export const RecordShowPageShell = ({
     workspaceSurfaceRecordShowComponentInstanceId,
   );
 
+  const lifeEvents =
+    objectNameSingular === StandardObjectNameSingular.Person &&
+    !isLayoutCustomizationModeEnabled &&
+    !loading &&
+    isDefined(record) ? (
+      <LifeEvents key={objectRecordId} personId={objectRecordId} />
+    ) : null;
+
   const resourceEffect = (
     <RecordShowPageResourceEffect
       loading={loading}
@@ -102,10 +112,20 @@ export const RecordShowPageShell = ({
               title={headerTitle}
               titleMode={headerTitleMode}
               titlePrefix={headerTitlePrefix}
-              titleAccessory={headerTitleAccessory}
+              titleAccessory={
+                isInSidePanel && lifeEvents ? (
+                  <>
+                    {headerTitleAccessory}
+                    {lifeEvents}
+                  </>
+                ) : (
+                  headerTitleAccessory
+                )
+              }
             >
               {!isInSidePanel && (
                 <>
+                  {lifeEvents}
                   <RecordShowCommandMenu />
                   {headerActions}
                   <SecondPaneCloseButton />

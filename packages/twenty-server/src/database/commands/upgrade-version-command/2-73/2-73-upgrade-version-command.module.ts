@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
+import { AddLifeEventIdentityCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797675533911-add-life-event-identity.command';
 import { AddCallSummaryAndRecordingTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797328716919-add-call-summary-and-recording-tabs.command';
 import { AddChatUnreadMessageCountCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1796917335000-add-chat-unread-message-count.command';
 import { ShowInboxCommandsOnSelectAllCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797349720738-show-inbox-commands-on-select-all.command';
@@ -25,6 +26,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     AddCallSummaryAndRecordingTabsCommand,
     ShowInboxCommandsOnSelectAllCommand,
     MoveCallStartedAtNextToTitleCommand,
+    AddLifeEventIdentityCommand,
   ],
 })
 export class V2_73_UpgradeVersionCommandModule {}

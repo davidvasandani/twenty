@@ -27,6 +27,7 @@ import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { BillingGraphqlApiExceptionFilter } from 'src/engine/core-modules/billing/filters/billing-graphql-api-exception.filter';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { CacheStorageModule } from 'src/engine/core-modules/cache-storage/cache-storage.module';
+import { LifeEventModule } from 'src/engine/core-modules/life-event/life-event.module';
 import { TimelineCalendarEventModule } from 'src/engine/core-modules/calendar/timeline-calendar-event.module';
 import { CaptchaModule } from 'src/engine/core-modules/captcha/captcha.module';
 import { CloudflareModule } from 'src/engine/core-modules/cloudflare/cloudflare.module';
@@ -126,6 +127,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     MarketplaceModule,
     TimelineMessagingModule,
     TimelineCalendarEventModule,
+    LifeEventModule,
     UserModule,
     WorkspaceModule,
     WorkspaceInvitationModule,
