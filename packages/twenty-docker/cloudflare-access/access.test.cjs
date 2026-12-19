@@ -130,7 +130,9 @@ test('configuration must bind an owner, issuer, audience and HTTPS origin', () =
 test('entry and invitation offer SSO while callbacks, health and active sessions pass through', async (context) => {
   const { send } = await fixture(context);
   for (const path of ['/', '/welcome', '/invite/hash']) {
-    assert.match((await send(path)).body, /Continue with Cloudflare Access/);
+    const entry = await send(path);
+    assert.equal(entry['referrer-policy'], 'same-origin');
+    assert.match(entry.body, /Continue with Cloudflare Access/);
   }
   for (const path of [
     '/healthz',
@@ -197,6 +199,7 @@ test('only membership or a matching invitation permits workspace sign-in', async
   for (const options of [
     {},
     { user },
+    { invitation: { revokedAt: new Date() } },
     { user: { ...user, disabled: true }, member: true },
     { user: { ...user, canImpersonate: true }, invitation: {} },
   ]) {

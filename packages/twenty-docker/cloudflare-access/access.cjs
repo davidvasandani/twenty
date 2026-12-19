@@ -106,11 +106,13 @@ async function signIn(email, owner, services) {
 
     if (
       !invitation ||
+      invitation.revokedAt ||
       user?.canImpersonate ||
       user?.canAccessFullAdminPanel ||
       (user?.passwordHash && !user.isEmailVerified)
-    )
+    ) {
       return;
+    }
 
     const { userData } = auth.formatUserDataPayload(
       { email, isEmailAlreadyVerified: true },
@@ -144,7 +146,8 @@ function registerRoutes(app, config, services) {
         'Cache-Control': 'private, no-store',
         'Content-Security-Policy':
           "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
-        'Referrer-Policy': 'no-referrer',
+        // Chromium sends Origin: null on form POST with no-referrer.
+        'Referrer-Policy': 'same-origin',
       })
       .send(LOGIN_PAGE);
   });
