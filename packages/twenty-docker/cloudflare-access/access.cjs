@@ -3,6 +3,20 @@
 const { createRemoteJWKSet, jwtVerify } = require('jose');
 
 const LOGIN_PATH = '/auth/cloudflare-access';
+// These SPA routes navigate to /welcome client-side, without requesting the sign-in page.
+const WORKSPACE_PATH =
+  /^\/(?:objects?|page|settings|developers|workflows?|agents?|home|chat|inbox|getting-started)(?:\/|$)/;
+// The SPA sends expired sessions to /welcome without a document request.
+// Keep /verify -> /welcome in the SPA so Twenty can finish two-factor login.
+const SESSION_RECOVERY = `<script>
+window.navigation?.addEventListener('currententrychange', ({ from }) => {
+  if (location.pathname !== '/welcome' || !from.url) return;
+  const previous = new URL(from.url).pathname;
+  if (previous !== '/welcome' && previous !== '/verify') {
+    location.replace('${LOGIN_PATH}');
+  }
+});
+</script>`;
 const LOGIN_PAGE = `<!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -133,24 +147,35 @@ async function signIn(email, owner, services) {
 }
 
 function registerRoutes(app, config, services) {
-  app.get(['/', '/welcome', /^\/invite\/[^/]+$/], (request, response, next) => {
-    if (
-      (request.path === '/welcome' && request.query.access === 'setup') ||
-      /(?:^|;\s*)__Host-twenty-session=.+/.test(request.headers.cookie ?? '')
-    ) {
-      return next();
-    }
+  app.get(
+    [LOGIN_PATH, '/', '/welcome', /^\/invite\/[^/]+$/, WORKSPACE_PATH],
+    async (request, response, next) => {
+      if (request.path === '/welcome' && request.query.access === 'setup') {
+        return next();
+      }
 
-    response
-      .set({
-        'Cache-Control': 'private, no-store',
-        'Content-Security-Policy':
-          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
-        // Chromium sends Origin: null on form POST with no-referrer.
-        'Referrer-Policy': 'same-origin',
-      })
-      .send(LOGIN_PAGE);
-  });
+      const sessionToken =
+        services.cookies.extractSessionTokenFromRequest(request);
+
+      if (
+        request.path !== LOGIN_PATH &&
+        sessionToken &&
+        (await services.sessions.findActiveSessionByToken(sessionToken))
+      ) {
+        return next();
+      }
+
+      response
+        .set({
+          'Cache-Control': 'private, no-store',
+          'Content-Security-Policy':
+            "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+          // Chromium sends Origin: null on form POST with no-referrer.
+          'Referrer-Policy': 'same-origin',
+        })
+        .send(LOGIN_PAGE);
+    },
+  );
 
   app.post(LOGIN_PATH, async (request, response) => {
     response.set({
@@ -168,8 +193,9 @@ function registerRoutes(app, config, services) {
     if (
       request.headers.origin !== config.origin ||
       request.headers.host !== new URL(config.origin).host
-    )
+    ) {
       return deny();
+    }
 
     let email;
     try {
@@ -185,6 +211,20 @@ function registerRoutes(app, config, services) {
       const destination = await signIn(email, config.owner, services);
 
       if (!destination) return deny();
+
+      const referringPage = URL.parse(request.headers.referer);
+      if (
+        destination.startsWith('/verify?') &&
+        referringPage?.origin === config.origin &&
+        WORKSPACE_PATH.test(referringPage.pathname)
+      ) {
+        return response.redirect(
+          303,
+          destination +
+            '&returnToPath=' +
+            encodeURIComponent(referringPage.pathname),
+        );
+      }
 
       return response.redirect(303, destination);
     } catch {
@@ -227,9 +267,26 @@ function install(app, config) {
     TwentyConfigService,
   } = require('./dist/engine/core-modules/twenty-config/twenty-config.service');
 
+  const {
+    UserSessionService,
+  } = require('./dist/engine/core-modules/user-session/services/user-session.service');
+  const {
+    UserSessionCookieService,
+  } = require('./dist/engine/core-modules/user-session/services/user-session-cookie.service');
+
   if (app.get(TwentyConfigService).get('IS_MULTIWORKSPACE_ENABLED')) {
     throw new Error('Cloudflare Access requires a single workspace');
   }
+
+  const {
+    FrontendService,
+  } = require('./dist/engine/core-modules/frontend/frontend.service');
+  const frontend = app.get(FrontendService);
+
+  frontend.template = frontend.template.replace(
+    '</head>',
+    SESSION_RECOVERY + '</head>',
+  );
 
   // AUTH_PASSWORD_ENABLED hides the controls but does not guard the mutations.
   for (const name of [
@@ -255,6 +312,8 @@ function install(app, config) {
   }
 
   registerRoutes(app.getHttpAdapter().getInstance(), config, {
+    cookies: app.get(UserSessionCookieService),
+    sessions: app.get(UserSessionService),
     users: app.get(UserService),
     memberships: app.get(UserWorkspaceService),
     workspaces: app.get(getRepositoryToken(WorkspaceEntity)),

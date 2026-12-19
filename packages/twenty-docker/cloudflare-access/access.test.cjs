@@ -43,6 +43,13 @@ async function fixture(context, { workspace, user, member, invitation } = {}) {
     app,
     { ...configuration(environment), keys: publicKey },
     {
+      cookies: {
+        extractSessionTokenFromRequest: (request) => request.headers.cookie,
+      },
+      sessions: {
+        findActiveSessionByToken: (token) =>
+          token === '__Host-twenty-session=active',
+      },
       users: {
         findUserByEmail: async (email) => {
           events.push(email);
@@ -129,7 +136,15 @@ test('configuration must bind an owner, issuer, audience and HTTPS origin', () =
 
 test('entry and invitation offer SSO while callbacks, health and active sessions pass through', async (context) => {
   const { send } = await fixture(context);
-  for (const path of ['/', '/welcome', '/invite/hash']) {
+  for (const path of [
+    '/',
+    '/welcome',
+    '/invite/hash',
+    '/auth/cloudflare-access',
+    '/objects/people',
+    '/object/person/id',
+    '/settings/profile',
+  ]) {
     const entry = await send(path);
     assert.equal(entry['referrer-policy'], 'same-origin');
     assert.match(entry.body, /Continue with Cloudflare Access/);
@@ -141,6 +156,10 @@ test('entry and invitation offer SSO while callbacks, health and active sessions
   ]) {
     assert.equal((await send(path)).body, 'Twenty');
   }
+  assert.match(
+    (await send('/welcome', { cookie: '__Host-twenty-session=expired' })).body,
+    /Continue with Cloudflare Access/,
+  );
   assert.equal(
     (await send('/', { cookie: '__Host-twenty-session=active' })).body,
     'Twenty',
@@ -228,4 +247,31 @@ test('only membership or a matching invitation permits workspace sign-in', async
     },
     [guest, 'crm', 'sso'],
   ]);
+});
+
+test('resumes only same-origin workspace paths', async (context) => {
+  const { login } = await fixture(context, {
+    workspace: { id: 'crm' },
+    user: { id: 'owner' },
+    member: true,
+  });
+  const token = await assertion();
+  for (const referer of [
+    'https://other.example.com/objects/people',
+    'https://people.example.com//other.example.com',
+    'https://people.example.com/welcome',
+  ]) {
+    assert.equal(
+      (await login(token, { referer })).location,
+      '/verify?loginToken=login',
+    );
+  }
+  assert.equal(
+    (
+      await login(token, {
+        referer: 'https://people.example.com/objects/people?secret=xyz',
+      })
+    ).location,
+    '/verify?loginToken=login&returnToPath=%2Fobjects%2Fpeople',
+  );
 });
