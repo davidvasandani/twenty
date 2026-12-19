@@ -1,6 +1,6 @@
 {
   "source": "artificialanalysis.ai",
-  "measuredAt": "2026-12-11",
+  "measuredAt": "2026-12-19",
   "models": {
     "gpt-4.1": {
       "outputTokensPerSecond": 99,
@@ -58,37 +58,6 @@
         "gpt-4o-mini",
         "b5c1c91a-7474-4409-9a9c-9c2ac45d9eb6",
         "GPT-4o mini"
-      ]
-    },
-    "gpt-5": {
-      "outputTokensPerSecond": 99,
-      "effort": "high",
-      "measuredAt": "2026-12-11",
-      "aliases": [
-        "gpt-5",
-        "48e50f00-1fd1-4acc-b337-61078aa341e6",
-        "GPT-5 (High)"
-      ]
-    },
-    "gpt-5-mini": {
-      "outputTokensPerSecond": 113,
-      "effort": "high",
-      "measuredAt": "2026-12-11",
-      "aliases": [
-        "gpt-5-mini",
-        "29855680-7469-43eb-8b88-cd3fb1d99da3",
-        "GPT-5 mini (High)"
-      ]
-    },
-    "gpt-5-nano": {
-      "outputTokensPerSecond": 142,
-      "effort": "minimal",
-      "measuredAt": "2026-12-11",
-      "aliases": [
-        "gpt-5-nano",
-        "gpt-5-nano-minimal",
-        "05e45a36-b5c6-47a1-8adb-9ddc19add5b3",
-        "GPT-5 nano (Minimal)"
       ]
     },
     "gpt-5.1": {
@@ -768,11 +737,6 @@
         "GPT-5.6 Sol (Low)"
       ]
     },
-    "o3": {
-      "outputTokensPerSecond": 124,
-      "measuredAt": "2026-12-11",
-      "aliases": ["o3", "16c5b637-8bce-4252-81f2-1b87a36a4e4c"]
-    },
     "claude-fable-5": {
       "outputTokensPerSecond": 84,
       "effort": "max",
@@ -1413,17 +1377,6 @@
         "Gemini 2.5 Pro"
       ]
     },
-    "gemini-3-flash-preview": {
-      "outputTokensPerSecond": 178,
-      "effort": "none",
-      "measuredAt": "2026-12-11",
-      "aliases": [
-        "gemini-3-flash-preview",
-        "gemini-3-flash",
-        "783a0ea2-1eef-422a-8c3d-f6d40d943f54",
-        "Gemini 3 Flash Preview (Non-reasoning)"
-      ]
-    },
     "gemini-3.1-flash-lite": {
       "intelligenceIndex": 6,
       "outputTokensPerSecond": 316,
@@ -1434,16 +1387,6 @@
         "gemini-3-1-flash-lite-preview",
         "598190f8-dc9c-4fea-a7ea-4b81c402ab18",
         "Gemini 3.1 Flash-Lite"
-      ]
-    },
-    "gemini-3.1-pro-preview": {
-      "outputTokensPerSecond": 122,
-      "measuredAt": "2026-12-11",
-      "aliases": [
-        "gemini-3.1-pro-preview",
-        "gemini-3-1-pro-preview",
-        "bbd93ebe-80da-4594-bb19-61e69d0331df",
-        "Gemini 3.1 Pro Preview"
       ]
     },
     "gemini-3.5-flash": {
