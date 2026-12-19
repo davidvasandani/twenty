@@ -457,6 +457,44 @@ describe('People CardDAV', () => {
     expect(people.size).toBe(1);
   });
 
+  it('shares ordinary contact fields without changing the card or ETag for gift details', async () => {
+    const id = randomUUID();
+    const contact = {
+      id,
+      name: { firstName: 'Alex', lastName: 'Lee' },
+      emails: { primaryEmail: 'alex@example.org', additionalEmails: [] },
+      phones: null,
+    };
+    const details = {
+      ...contact,
+      preferences: 'Avoid nuts',
+      gifts: [
+        {
+          title: 'Book',
+          notes: 'Signed',
+          link: 'https://example.org/shop',
+          occasion: 'Graduation',
+          status: 'bought',
+        },
+      ],
+    };
+
+    people.set(id, details);
+    const card = renderCard(contact);
+
+    expect(renderCard(details)).toEqual(card);
+    const response = await request(
+      collection(READER) + card.file,
+      'GET',
+      'reader',
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('etag')).toBe(card.etag);
+    expect(await response.text()).toBe(card.body);
+    expect(card.body).toContain('alex@example.org');
+  });
+
   it('preserves native identity and handles Unicode folding without property injection', async () => {
     const id = randomUUID();
     const person = {
