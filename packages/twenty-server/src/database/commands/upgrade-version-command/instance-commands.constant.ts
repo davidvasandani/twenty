@@ -403,6 +403,8 @@ import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/com
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
 import { AddLifeEventFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797675064317-add-life-event';
 import { AddPersonGiftsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797700902051-add-person-gifts';
+import { AddApplicationBillingColumnsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-application-billing-columns';
+import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -808,4 +810,6 @@ export const INSTANCE_COMMANDS = [
   AddBooleanPageLayoutFilterTypeFastInstanceCommand,
   AddLifeEventFastInstanceCommand,
   AddPersonGiftsFastInstanceCommand,
+  AddApplicationBillingColumnsFastInstanceCommand,
+  BackfillApplicationRegistrationBillingPricesSlowInstanceCommand,
 ];
