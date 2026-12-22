@@ -140,6 +140,16 @@ const namespaces = new Map([
   [CALENDAR_SERVER, 'CS'],
 ]);
 
+// RFC 3744 §5 excludes access control properties from an ordinary DAV:allprop.
+export const requestsPrivileges = (request: DavElement) => {
+  const properties = child(request, 'prop') ?? child(request, 'include');
+
+  return (
+    isDefined(properties) &&
+    isDefined(child(properties, 'current-user-privilege-set'))
+  );
+};
+
 export const propertyResponse = (
   path: string,
   request: DavElement,
@@ -170,7 +180,11 @@ export const propertyResponse = (
   } else {
     found.push(
       ...Object.keys(properties).filter(
-        (key) => namesOnly || key !== 'C:address-data',
+        (key) =>
+          namesOnly ||
+          (key !== 'C:address-data' &&
+            (key !== 'D:current-user-privilege-set' ||
+              requestsPrivileges(request))),
       ),
     );
   }

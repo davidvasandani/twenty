@@ -11,9 +11,11 @@ import { promisify } from 'node:util';
 import express from 'express';
 import { createDAVClient } from 'tsdav';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { type FindOperator } from 'typeorm';
 
 import { createCardDavRouter } from 'src/engine/api/dav/carddav-router';
 import { type DavMember } from 'src/engine/api/dav/dav-auth';
+import { parseDavXml } from 'src/engine/api/dav/dav-xml';
 import { createPeopleBook } from 'src/engine/api/dav/people-book';
 import { type CardPerson, renderCard } from 'src/engine/api/dav/vcard';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -75,6 +77,8 @@ describe('People CardDAV', () => {
   let file: string;
   let simulatedFailure: 'discovery' | 'redirect' | 'readback' | undefined;
   const people = new Map<string, CardPerson>();
+  const protectedIds = new Set<string>();
+  let restrictedColumn: string | undefined;
   const request = (
     path: string,
     method: string,
@@ -119,8 +123,12 @@ describe('People CardDAV', () => {
           context.workspace.id === WORKSPACE
             ? people
             : new Map<string, CardPerson>();
-        const requireWrite = () => {
-          if (context.type !== 'user' || context.workspaceMemberId !== EDITOR) {
+        const requireWrite = (columns: string[] = []) => {
+          if (
+            context.type !== 'user' ||
+            context.workspaceMemberId !== EDITOR ||
+            (restrictedColumn && columns.includes(restrictedColumn))
+          ) {
             throw new PermissionsException(
               'Denied',
               PermissionsExceptionCode.PERMISSION_DENIED,
@@ -131,6 +139,16 @@ describe('People CardDAV', () => {
         return work({
           getRepository: () => ({
             isReadDisabled: async () => false,
+            validateWriteIsPermitted: async ({
+              updatedColumns,
+            }: {
+              updatedColumns: string[];
+            }) => requireWrite(updatedColumns),
+            applyWriteRowLevelPermissions: async (query: {
+              excludedIds: Set<string>;
+            }) => {
+              query.excludedIds = protectedIds;
+            },
             createQueryBuilder: () => ({
               select() {
                 return this;
@@ -139,8 +157,22 @@ describe('People CardDAV', () => {
                 return this;
               },
               getMany: async () => [...records.values()],
-              where(criteria: Partial<CardPerson>) {
+              where(criteria: {
+                id?: string | FindOperator<string[]>;
+                cardDavHref?: string;
+              }) {
                 return {
+                  excludedIds: new Set<string>(),
+                  async getMany() {
+                    const ids = criteria.id;
+                    if (!ids || typeof ids === 'string') {
+                      throw new Error('Expected a batch of person IDs');
+                    }
+                    return [...records.values()].filter(
+                      ({ id }) =>
+                        ids.value.includes(id) && !this.excludedIds.has(id),
+                    );
+                  },
                   forUpdate() {
                     return this;
                   },
@@ -224,6 +256,8 @@ describe('People CardDAV', () => {
 
   beforeEach(async () => {
     simulatedFailure = undefined;
+    restrictedColumn = undefined;
+    protectedIds.clear();
     people.clear();
     await writeFile(
       file,
@@ -534,6 +568,117 @@ describe('People CardDAV', () => {
       giftIdeas: 'gift',
       preferences: 'preference',
     });
+  });
+
+  const privileges = async (path: string, login = 'editor', depth = '0') => {
+    const response = await request(
+      path,
+      'PROPFIND',
+      login,
+      { Depth: depth },
+      '<propfind xmlns="DAV:"><prop><current-user-privilege-set/></prop></propfind>',
+    );
+
+    expect(response.status).toBe(207);
+    const xml = await response.text();
+
+    expect(xml).not.toContain('404 Not Found');
+    return parseDavXml(xml).children.map((resource) => {
+      const properties = resource.children.find(
+        ({ name }) => name === 'propstat',
+      );
+      const set = properties?.children[0].children[0];
+
+      expect(set?.name).toBe('current-user-privilege-set');
+      return set?.children.map((privilege) => privilege.children[0].name);
+    });
+  };
+
+  it('reports book membership and card writes separately during discovery', async () => {
+    const read = ['read', 'read-current-user-privilege-set'];
+    const path = collection() + 'a.vcf';
+
+    expect((await request(path, 'PUT', 'editor', {}, CARD)).status).toBe(201);
+    expect(
+      await privileges(collection().replace('people/', ''), 'editor', '1'),
+    ).toEqual([read, [...read, 'write-content', 'bind', 'unbind', 'write']]);
+    expect(await privileges(path)).toEqual([
+      [...read, 'write-content', 'write'],
+    ]);
+    expect(await privileges(collection(READER) + 'a.vcf', 'reader')).toEqual([
+      read,
+    ]);
+    expect(await privileges(collection(READER), 'reader', '1')).toEqual([
+      read,
+      read,
+    ]);
+  });
+
+  it('includes card privileges in multiget without granting book operations on a card', async () => {
+    const path = collection() + 'a.vcf';
+
+    expect((await request(path, 'PUT', 'editor', {}, CARD)).status).toBe(201);
+    const response = await request(
+      collection(),
+      'REPORT',
+      'editor',
+      {},
+      '<addressbook-multiget xmlns="urn:ietf:params:xml:ns:carddav" xmlns:d="DAV:">' +
+        '<d:prop><d:current-user-privilege-set/><d:getetag/></d:prop>' +
+        '<d:href>' +
+        path +
+        '</d:href></addressbook-multiget>',
+    );
+
+    expect(response.status).toBe(207);
+    const body = await response.text();
+
+    expect(body).toContain('<D:write-content/>');
+    expect(body).toContain('<D:getetag>');
+    expect(body).not.toMatch(/<D:(un)?bind\/|404 Not Found/);
+  });
+
+  it('withholds writes for restricted rows and fields without hiding readable cards', async () => {
+    const read = ['read', 'read-current-user-privilege-set'];
+    const id = randomUUID();
+    const otherId = randomUUID();
+    for (const personId of [id, otherId]) {
+      people.set(personId, {
+        id: personId,
+        name: null,
+        emails: null,
+        phones: null,
+      });
+    }
+    protectedIds.add(id);
+    const path = collection() + 'twenty-' + otherId + '.vcf';
+
+    expect(await privileges(collection(), 'editor', '1')).toEqual([
+      [...read, 'write-content', 'bind'],
+      read,
+      [...read, 'write-content', 'write'],
+    ]);
+    restrictedColumn = 'phonesPrimaryPhoneNumber';
+    expect(await privileges(path)).toEqual([read]);
+    expect(await privileges(collection())).toEqual([read]);
+  });
+
+  it('omits privileges from allprop unless explicitly included', async () => {
+    const find = async (include: string) =>
+      (
+        await request(
+          collection(),
+          'PROPFIND',
+          'editor',
+          {},
+          '<propfind xmlns="DAV:"><allprop/>' + include + '</propfind>',
+        )
+      ).text();
+
+    expect(await find('')).not.toContain('current-user-privilege-set');
+    expect(
+      await find('<include><current-user-privilege-set/></include>'),
+    ).toContain('<D:write/>');
   });
 
   it('fails closed on discovery without a credential and on unsupported request bodies', async () => {
