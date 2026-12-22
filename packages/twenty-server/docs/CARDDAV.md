@@ -70,6 +70,18 @@ Expect 307 and 207 respectively. A 401 indicates a missing or rejected credentia
 - On [Mac](https://support.apple.com/guide/contacts/adbk27096/mac), use Contacts → Add Account → Other Contacts Account and choose CardDAV with manual settings. Use the same host and a separate device login. If needed use port 443 and path /dav/. Choose Fetch in Contacts → Settings → Accounts.
 - Refresh is client-initiated. The server exposes a collection tag and per-card ETags. Clients compare a depth-one listing or addressbook-query with their cached hrefs and fetch changed cards by GET or addressbook-multiget. Missing hrefs indicate deletion or lost access. There is no push or sync-token journal. Multistatus responses are limited to 16 MiB. On 507, fetch ETags and use smaller multiget batches. Computing the book tag scans visible contacts, so plan for household-sized books.
 
+## Edit permissions in Contacts
+
+Request `DAV:current-user-privilege-set` explicitly with PROPFIND on the
+People collection at depth 1. Check the property status inside each
+response. An HTTP 207 alone can include a 404 for a missing property.
+
+An editable card reports `write` and `write-content`. On the book, `bind`
+allows creation and `unbind` indicates soft deletion across visible cards.
+A member who can edit only some People can see different privileges on
+individual cards. Read-only members receive no write privileges. Twenty
+rechecks permissions and preconditions on every PUT and DELETE.
+
 ## Data and conflicts
 
 Twenty accepts and emits UTF-8 vCard 3.0 only. Both submitted and normalized cards are limited to 1,024 properties. Supported fields are UID, structured and formatted names, multiple EMAIL, TEL and ADR values with TYPE and grouped Apple X-ABLabel. Editing the structured name in Twenty regenerates the display name. International phone numbers are normalized. Use plain UTF-8 and possible phone numbers without extensions. Set the optional `defaultCountry` to a two-letter uppercase country code for national numbers, or use international numbers starting with +. Notes, gifts, preferences, photos and other unsupported properties are ignored on input and omitted on output. Edits replace all supported fields and keep unrelated CRM data. Existing People have stable IDs starting with `twenty-`, reserved for the server. Client filenames must be simple ASCII names ending in .vcf.

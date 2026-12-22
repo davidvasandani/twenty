@@ -25,6 +25,7 @@ import {
   parseDavXml,
   principalPath,
   propertyResponse,
+  requestsPrivileges,
   xmlText,
 } from 'src/engine/api/dav/dav-xml';
 import {
@@ -43,7 +44,7 @@ import {
 
 import { getRequestBaseUrl } from 'src/utils/get-request-base-url.util';
 
-type Card = ReturnType<typeof renderCard>;
+type Card = ReturnType<typeof renderCard> & { canUpdate?: boolean };
 type DavResult = {
   status: number;
   body?: string;
@@ -196,7 +197,25 @@ const addressDataSelection = (request: DavElement) => {
   return names;
 };
 
+const privilegeSet = (
+  canUpdate = false,
+  book?: { canCreate: boolean; canRemove: boolean },
+) =>
+  [
+    'read',
+    'read-current-user-privilege-set',
+    ...(canUpdate ? ['write-content'] : []),
+    ...(book?.canCreate ? ['bind'] : []),
+    ...(book?.canRemove ? ['unbind'] : []),
+    ...(canUpdate && (!book || (book.canCreate && book.canRemove))
+      ? ['write']
+      : []),
+  ]
+    .map((name) => '<D:privilege><D:' + name + '/></D:privilege>')
+    .join('');
+
 const cardProperties = (card: Card, names?: Set<string>) => ({
+  'D:current-user-privilege-set': privilegeSet(card.canUpdate),
   'D:resourcetype': '',
   'D:getetag': xmlText(card.etag),
   'D:getcontenttype': VCARD,
@@ -394,6 +413,7 @@ const handleDav = async (
   }
 
   const names = addressDataSelection(root);
+  const needsPrivileges = requestsPrivileges(root);
   const result = (responses: Iterable<string>): DavResult => ({
     status: 207,
     body: multistatus(responses),
@@ -407,12 +427,27 @@ const handleDav = async (
       throw new DavError(404);
     }
 
+    const permissions = needsPrivileges
+      ? await book.permissions([person.id])
+      : undefined;
+
     return result([
-      propertyResponse(path, root, cardProperties(renderCard(person), names)),
+      propertyResponse(
+        path,
+        root,
+        cardProperties(
+          {
+            ...renderCard(person),
+            canUpdate: permissions?.editableIds.has(person.id),
+          },
+          names,
+        ),
+      ),
     ]);
   }
 
   const common = {
+    'D:current-user-privilege-set': privilegeSet(),
     'D:current-user-principal': href(principal),
     'D:principal-URL': href(principal),
     'C:addressbook-home-set': href(home),
@@ -438,7 +473,14 @@ const handleDav = async (
     }
   }
 
-  const cards = (await book.list()).map(renderCard);
+  const people = await book.list();
+  const permissions = needsPrivileges
+    ? await book.permissions(people.map(({ id }) => id))
+    : undefined;
+  const cards = people.map((person) => ({
+    ...renderCard(person),
+    canUpdate: permissions?.editableIds.has(person.id),
+  }));
 
   if (cards.some((card) => !CARD_FILE.test(card.file))) {
     throw new DavError(409);
@@ -465,6 +507,10 @@ const handleDav = async (
   responses.push(
     propertyResponse(collection, root, {
       ...common,
+      'D:current-user-privilege-set': privilegeSet(
+        permissions?.canUpdate,
+        permissions,
+      ),
       'D:resourcetype': '<D:collection/><C:addressbook/>',
       'D:displayname': 'People',
       'D:supported-report-set': REPORTS,
