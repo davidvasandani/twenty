@@ -143,7 +143,13 @@ const ensureTarget = async (
   // A TaskTarget can exist without a Person. Attach the Person only in a
   // filtered mutation so a concurrent completion protects the original link.
   const task = openTaskFilter({ id: taskId, importantDateKey });
-  const filter = { id: { eq: id }, task };
+  const filter = {
+    id: { eq: id },
+    task: { ...task, deletedAt: { is: 'NULL' as const } },
+    deletedAt: {
+      is: existing?.deletedAt ? ('NOT_NULL' as const) : ('NULL' as const),
+    },
+  };
   const { taskTargets: matching } = await client.query({
     taskTargets: {
       __args: {
@@ -159,7 +165,7 @@ const ensureTarget = async (
   if (matching.edges.length) {
     // A member can already have linked this Person. Keep their link and
     // clear only the old managed association to avoid the unique pair index.
-    if (existing && !existing.deletedAt && existing.targetPersonId) {
+    if (existing?.targetPersonId) {
       await client.mutation({
         updateTaskTargets: {
           __args: { filter, data: { targetPersonId: null } },
@@ -180,15 +186,23 @@ const ensureTarget = async (
     await client.mutation({
       createTaskTarget: { __args: { data: { id, taskId } }, id: true },
     });
-  } else if (existing.deletedAt) {
-    await client.mutation({
-      restoreTaskTargets: { __args: { filter }, id: true },
-    });
   }
+  // Repoint a deleted target before restoring it. Its former Person
+  // may already have a different active link to this task.
   if (existing?.targetPersonId !== targetPersonId) {
     await client.mutation({
       updateTaskTargets: {
         __args: { filter, data: { targetPersonId } },
+        id: true,
+      },
+    });
+  }
+  if (existing?.deletedAt) {
+    await client.mutation({
+      restoreTaskTargets: {
+        __args: {
+          filter: { ...filter, targetPersonId: { eq: targetPersonId } },
+        },
         id: true,
       },
     });

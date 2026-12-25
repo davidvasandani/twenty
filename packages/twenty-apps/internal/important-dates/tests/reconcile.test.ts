@@ -37,6 +37,7 @@ type Operation = Record<
       filter: PendingFilter & {
         id: { eq: string };
         calendarDay: { eq: string };
+        deletedAt: { is: string };
         taskId: { eq: string };
         targetPersonId: { eq: string };
         task: PendingFilter & {
@@ -149,8 +150,30 @@ const workspace = () => {
         parent.deletedAt
       )
         return;
-      if (name === 'restoreTaskTargets') target.deletedAt = null;
-      else if (!target.deletedAt) Object.assign(target, data);
+      if ((filter.deletedAt.is === 'NOT_NULL') !== Boolean(target.deletedAt))
+        return;
+      const updated: RecordData =
+        name === 'restoreTaskTargets'
+          ? { ...target, deletedAt: null }
+          : { ...target, ...data };
+      if (
+        !updated.deletedAt &&
+        updated.targetPersonId &&
+        [...targets.values()].some(
+          (other) =>
+            other.id !== target.id &&
+            !other.deletedAt &&
+            other.taskId === target.taskId &&
+            other.targetPersonId === updated.targetPersonId,
+        )
+      )
+        throw new Error('duplicate active Task/Person');
+      if (
+        name === 'restoreTaskTargets' &&
+        target.targetPersonId !== filter.targetPersonId.eq
+      )
+        return;
+      Object.assign(target, updated);
       return;
     }
     const task = tasks.get(filter.id.eq)!;
@@ -410,4 +433,19 @@ test('a manually linked Person can take over without a duplicate or losing other
   targets.delete('other');
   await run();
   assert.equal(managed.targetPersonId, 'other');
+});
+
+test('repoint a deleted target before restoring when the old Person was manually relinked', async () => {
+  const { run, dates, targets } = workspace();
+  await run();
+  const [managed] = [...targets.values()];
+  targets.set('manual', { ...managed, id: 'manual' });
+  managed.deletedAt = 'deleted';
+  dates[0].person.id = 'other';
+  await run();
+  await run();
+  assert.equal(managed.deletedAt, null);
+  assert.equal(managed.targetPersonId, 'other');
+  assert.equal(targets.get('manual')!.targetPersonId, 'person');
+  assert.equal(targets.size, 2);
 });
