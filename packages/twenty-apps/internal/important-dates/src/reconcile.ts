@@ -16,7 +16,7 @@ type Task = {
   id: string;
   importantDateKey: string;
   deletedAt: string | null;
-  status: string;
+  status: string | null;
   dueAt: string | null;
   assigneeId: string | null;
 };
@@ -27,7 +27,6 @@ type Page<TRecord> = {
 };
 
 const TASK_NAMESPACE = '04d87521-ba4a-4ecd-8541-823982ca272a';
-const OPEN = ['TODO', 'IN_PROGRESS'];
 const WITH_DELETED = {
   or: [{ deletedAt: { is: 'NULL' } }, { deletedAt: { is: 'NOT_NULL' } }],
 } as const;
@@ -112,7 +111,10 @@ const listTasks = (client: Client, key?: string) =>
 const openTaskFilter = (task: Pick<Task, 'id' | 'importantDateKey'>) => ({
   id: { eq: task.id },
   importantDateKey: { eq: task.importantDateKey },
-  status: { in: OPEN },
+  or: [
+    { status: { is: 'NULL' as const } },
+    { not: { status: { in: ['DONE'] } } },
+  ],
 });
 
 const ensureTarget = async (
@@ -142,6 +144,31 @@ const ensureTarget = async (
   // filtered mutation so a concurrent completion protects the original link.
   const task = openTaskFilter({ id: taskId, importantDateKey });
   const filter = { id: { eq: id }, task };
+  const { taskTargets: matching } = await client.query({
+    taskTargets: {
+      __args: {
+        first: 1,
+        filter: {
+          taskId: { eq: taskId },
+          targetPersonId: { eq: targetPersonId },
+        },
+      },
+      edges: { node: { id: true } },
+    },
+  });
+  if (matching.edges.length) {
+    // A member can already have linked this Person. Keep their link and
+    // clear only the old managed association to avoid the unique pair index.
+    if (existing && !existing.deletedAt && existing.targetPersonId) {
+      await client.mutation({
+        updateTaskTargets: {
+          __args: { filter, data: { targetPersonId: null } },
+          id: true,
+        },
+      });
+    }
+    return;
+  }
   if (!existing) {
     const { tasks } = await client.query({
       tasks: {
@@ -249,7 +276,7 @@ const reconcileCandidate = async (
   let task = initial;
   let [source] = await listDates(client, sourceId);
   for (let attempt = 0; attempt < 3; attempt++) {
-    if (task && !OPEN.includes(task.status)) return;
+    if (task && task.status === 'DONE') return;
     const desired = reminderFor(source, day, today);
     if (desired) {
       await ensureReminder(client, desired, day, task);
@@ -292,7 +319,7 @@ export const reconcile = async (client: Client, now = new Date()) => {
 
   const candidates = new Set(
     [...managed.values()]
-      .filter((task) => !task.deletedAt && OPEN.includes(task.status))
+      .filter((task) => !task.deletedAt && task.status !== 'DONE')
       .map((task) => task.importantDateKey),
   );
 

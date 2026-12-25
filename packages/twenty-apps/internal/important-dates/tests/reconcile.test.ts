@@ -19,21 +19,30 @@ const source = () => ({
 });
 
 type RecordData = Record<string, string | null>;
+type PendingFilter = {
+  or: [{ status: { is: string } }, { not: { status: { in: string[] } } }];
+};
+
+const matchesPending = (filter: PendingFilter, status: string | null) =>
+  status === null
+    ? filter.or[0].status.is === 'NULL'
+    : !filter.or[1].not.status.in.includes(status);
+
 type Operation = Record<
   string,
   {
     __args: {
       after?: string;
       data: RecordData;
-      filter: {
+      filter: PendingFilter & {
         id: { eq: string };
         calendarDay: { eq: string };
-        task: {
+        taskId: { eq: string };
+        targetPersonId: { eq: string };
+        task: PendingFilter & {
           id: { eq: string };
-          status: { in: string[] };
           importantDateKey: { eq: string };
         };
-        status: { in: string[] };
         importantDateKey: { eq: string };
       };
     };
@@ -76,11 +85,15 @@ const workspace = () => {
                 !args.filter.id ||
                 (task.id === args.filter.id.eq &&
                   !task.deletedAt &&
-                  args.filter.status.in.includes(task.status!) &&
+                  matchesPending(args.filter, task.status) &&
                   args.filter.importantDateKey.eq === task.importantDateKey),
             )
-          : [...targets.values()].filter(
-              (target) => target.id === args.filter.id.eq,
+          : [...targets.values()].filter((target) =>
+              args.filter.id
+                ? target.id === args.filter.id.eq
+                : !target.deletedAt &&
+                  target.taskId === args.filter.taskId.eq &&
+                  target.targetPersonId === args.filter.targetPersonId.eq,
             );
     const offset = Number(args.after ?? 0);
     const hasNextPage = offset + 1 < records.length;
@@ -132,7 +145,7 @@ const workspace = () => {
       if (
         parent.id !== filter.task.id.eq ||
         parent.importantDateKey !== filter.task.importantDateKey.eq ||
-        !filter.task.status.in.includes(parent.status!) ||
+        !matchesPending(filter.task, parent.status) ||
         parent.deletedAt
       )
         return;
@@ -142,7 +155,7 @@ const workspace = () => {
     }
     const task = tasks.get(filter.id.eq)!;
     if (
-      !filter.status.in.includes(task.status!) ||
+      !matchesPending(filter, task.status) ||
       task.importantDateKey !== filter.importantDateKey.eq
     )
       return;
@@ -362,4 +375,39 @@ test('opt-out during insertion immediately retires the stale reminder', async ()
   faults.add('disableDuringCreate');
   await run();
   assert.ok([...tasks.values()][0].deletedAt);
+});
+
+test('a cleared status remains pending for reassignment and opt-out', async () => {
+  const { run, dates, tasks } = workspace();
+  await run();
+  const [task] = [...tasks.values()];
+  task.status = null;
+  dates[0].owner.id = 'second';
+  await run();
+  assert.equal(task.assigneeId, 'second');
+  dates.pop();
+  await run();
+  assert.ok(task.deletedAt);
+});
+
+test('a manually linked Person can take over without a duplicate or losing other links', async () => {
+  const { run, dates, targets } = workspace();
+  await run();
+  const [managed] = [...targets.values()];
+  for (const id of ['other', 'unrelated'])
+    targets.set(id, {
+      id,
+      taskId: managed.taskId,
+      targetPersonId: id,
+      deletedAt: null,
+    });
+  dates[0].person.id = 'other';
+  await run();
+  await run();
+  assert.equal(managed.targetPersonId, null);
+  assert.equal(targets.get('other')!.targetPersonId, 'other');
+  assert.equal(targets.get('unrelated')!.targetPersonId, 'unrelated');
+  targets.delete('other');
+  await run();
+  assert.equal(managed.targetPersonId, 'other');
 });
