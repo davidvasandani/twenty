@@ -24,7 +24,6 @@ type Operation = Record<
   {
     __args: {
       after?: string;
-      id?: string;
       data: RecordData;
       filter: {
         id: { eq: string };
@@ -102,7 +101,7 @@ const workspace = () => {
     const [
       name,
       {
-        __args: { id, data, filter },
+        __args: { data, filter },
       },
     ] = Object.entries(request)[0];
     writes.push(name);
