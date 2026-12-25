@@ -55,6 +55,11 @@ Resolve each device to a live member for every request. Use the same permission-
 People repository for all reads and writes. Allowlist exported fields and test
 revocation, isolation and conflicting writes through the HTTP boundary.
 
+### IX. Workspace automation respects record boundaries
+Use a workspace-scoped role for scheduled work. Grant only the object actions
+the job needs. Replays must preserve completed work and unrelated records.
+Test repeated execution and cleanup after source changes.
+
 ## Constraints
 - Follow the existing architecture and conventions of the repository.
 - Do not introduce new top-level dependencies without recording the reason in
@@ -64,4 +69,4 @@ revocation, isolation and conflicting writes through the HTTP boundary.
 This constitution supersedes ad-hoc preferences. When a spec or plan conflicts
 with it, the constitution wins or the conflict is recorded as an open question.
 
-**Version**: 0.6.0
+**Version**: 0.7.0

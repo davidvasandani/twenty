@@ -1,0 +1,217 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { reconcile } from '../src/reconcile.ts';
+
+const today = new Date('2027-01-01T23:59:59Z');
+
+const source = () => ({
+  id: 'birthday',
+  person: { id: 'person' },
+  owner: { id: 'owner' },
+  calendarDay: '01-03',
+  annual: true,
+  reminderDays: 2 as number | null,
+  nextOccurrence: null,
+  inputIssue: '',
+});
+
+type RecordData = Record<string, string | null>;
+type Operation = Record<
+  string,
+  {
+    __args: {
+      after?: string;
+      id?: string;
+      data: RecordData;
+      filter: {
+        id: { eq: string };
+        status: { in: string[] };
+        importantDateKey: { eq: string };
+      };
+    };
+  }
+>;
+
+const workspace = () => {
+  const dates = [source()];
+  const tasks = new Map<string, RecordData>();
+  const targets = new Map<string, RecordData>();
+  const writes: string[] = [];
+  const faults = new Set<string>();
+
+  const query = async (request: Operation) => {
+    const [name, { __args: args }] = Object.entries(request)[0];
+    const records =
+      name === 'importantDates'
+        ? dates
+        : name === 'tasks'
+          ? [...tasks.values()]
+          : [...targets.values()].filter(
+              (target) => target.id === args.filter.id.eq,
+            );
+    const offset = Number(args.after ?? 0);
+    const hasNextPage = offset + 1 < records.length;
+    return {
+      [name]: {
+        edges: records
+          .slice(offset, offset + 1)
+          .map((node) => ({ node: { ...node } })),
+        pageInfo: {
+          hasNextPage,
+          endCursor: faults.has('cursor') ? null : String(offset + 1),
+        },
+      },
+    };
+  };
+
+  const mutation = async (request: Operation) => {
+    const [
+      name,
+      {
+        __args: { id, data, filter },
+      },
+    ] = Object.entries(request)[0];
+    writes.push(name);
+    if (faults.delete(name)) throw new Error(name);
+    if (name === 'updateImportantDate') {
+      return Object.assign(
+        dates.find((date) => date.id === id)!,
+        data,
+      );
+    }
+    if (name === 'createTask' || name === 'createTaskTarget') {
+      const table = name === 'createTask' ? tasks : targets;
+      if (table.has(data.id!)) throw new Error('duplicate primary key');
+      table.set(data.id!, { ...data, deletedAt: null });
+      return;
+    }
+    if (name.endsWith('TaskTarget')) {
+      const target = targets.get(id!)!;
+      Object.assign(target, data, { deletedAt: null });
+      return;
+    }
+    const task = tasks.get(filter.id.eq)!;
+    if (
+      !filter.status.in.includes(task.status!) ||
+      task.importantDateKey !== filter.importantDateKey.eq
+    )
+      return;
+    if (name === 'updateTasks') return Object.assign(task, data);
+    assert.ok(['deleteTasks', 'restoreTasks'].includes(name));
+    task.deletedAt = name === 'deleteTasks' ? 'deleted' : null;
+    for (const target of targets.values()) {
+      if (target.taskId === task.id) target.deletedAt = task.deletedAt;
+    }
+  };
+
+  return {
+    dates,
+    tasks,
+    targets,
+    writes,
+    faults,
+    run: (now = today) => reconcile({ query, mutation }, now),
+  };
+};
+
+test('assignment, Person link, idempotent replay and edits stay in one workspace', async () => {
+  const { run, dates, tasks, targets, writes } = workspace();
+  const other = workspace();
+  await run();
+  const [task] = [...tasks.values()];
+  const [target] = [...targets.values()];
+  assert.equal(dates[0].nextOccurrence, '2027-01-03');
+  assert.equal(task.dueAt, '2027-01-03T12:00:00.000Z');
+  assert.equal(task.assigneeId, 'owner');
+  assert.equal(target.taskId, task.id);
+  assert.equal(target.targetPersonId, 'person');
+  writes.length = 0;
+  await run();
+  assert.deepEqual(writes, []);
+  dates[0].owner.id = 'new owner';
+  dates[0].person.id = 'other person';
+  await run();
+  assert.equal(task.assigneeId, 'new owner');
+  assert.equal(target.targetPersonId, 'other person');
+  assert.equal(tasks.size, 1);
+  assert.equal(targets.size, 1);
+  assert.equal(other.tasks.size, 0);
+});
+
+test('opt-out, re-enable, reschedule, then delete only affect open reminders', async () => {
+  const { run, dates, tasks, targets } = workspace();
+  await run();
+  const [task] = [...tasks.values()];
+  task.status = 'IN_PROGRESS';
+  dates[0].reminderDays = null;
+  await run();
+  assert.ok(task.deletedAt);
+  dates[0].reminderDays = 2;
+  await run();
+  assert.equal(task.deletedAt, null);
+  assert.equal(task.status, 'IN_PROGRESS');
+  assert.equal(tasks.size, 1);
+  dates[0].calendarDay = '01-02';
+  await run();
+  assert.ok(task.deletedAt);
+  const active = [...tasks.values()].filter((item) => !item.deletedAt);
+  assert.equal(active.length, 1);
+  assert.equal(active[0].dueAt, '2027-01-02T12:00:00.000Z');
+  tasks.set('unrelated', { ...active[0], id: 'unrelated' });
+  dates.pop();
+  await run();
+  assert.ok(active[0].deletedAt);
+  assert.equal(tasks.get('unrelated')!.deletedAt, null);
+  assert.ok([...targets.values()].every((target) => target.deletedAt));
+});
+
+test('overdue work remains open, annual rollover creates a new task and completion survives deletion', async () => {
+  const { run, dates, tasks } = workspace();
+  await run();
+  const [first] = [...tasks.values()];
+  await run(new Date('2027-01-04'));
+  assert.equal(first.deletedAt, null);
+  assert.equal(dates[0].nextOccurrence, '2028-01-03');
+  first.status = 'DONE';
+  await run(new Date('2028-01-01'));
+  assert.equal(tasks.size, 2);
+  dates.pop();
+  await run(new Date('2028-01-01'));
+  assert.equal(first.deletedAt, null);
+  assert.equal(first.status, 'DONE');
+});
+
+test('retry repairs a partial write and a missing target', async () => {
+  const { run, tasks, targets, faults } = workspace();
+  faults.add('createTaskTarget');
+  await assert.rejects(run(), /createTaskTarget/);
+  await run();
+  assert.equal(tasks.size, 1);
+  const [target] = [...targets.values()];
+  target.deletedAt = 'deleted';
+  await run();
+  assert.equal(target.deletedAt, null);
+  assert.equal(targets.size, 1);
+});
+
+test('incomplete pages abort before writes and valid pages reconcile all records', async () => {
+  const { run, dates, tasks, faults, writes } = workspace();
+  dates.push({ ...source(), id: 'second' });
+  faults.add('cursor');
+  await assert.rejects(run(), /Incomplete/);
+  assert.deepEqual(writes, []);
+  faults.clear();
+  await run();
+  await run();
+  assert.equal(tasks.size, 2);
+  assert.ok([...tasks.values()].every((task) => !task.deletedAt));
+});
+
+test('overlapping creates use the same primary key and converge on retry', async () => {
+  const { run, tasks, targets } = workspace();
+  await Promise.allSettled([run(), run()]);
+  await run();
+  assert.equal(tasks.size, 1);
+  assert.equal(targets.size, 1);
+});
