@@ -131,38 +131,32 @@ const ensureTarget = async (
   )
     return;
 
-  // A member can finish the task between the initial scan and a link repair.
-  const isOpen = async () => {
+  // A TaskTarget can exist without a Person. Attach the Person only in a
+  // filtered mutation so a concurrent completion protects the original link.
+  const task = openTaskFilter({ id: taskId, importantDateKey });
+  const filter = { id: { eq: id }, task };
+  if (!existing) {
     const { tasks } = await client.query({
       tasks: {
-        __args: {
-          first: 1,
-          filter: openTaskFilter({ id: taskId, importantDateKey }),
-        },
+        __args: { first: 1, filter: task },
         edges: { node: { id: true } },
       },
     });
-    return tasks.edges.length === 1;
-  };
-  if (!(await isOpen())) return;
-  if (!existing) {
+    if (!tasks.edges.length) return;
     await client.mutation({
-      createTaskTarget: {
-        __args: { data: { id, taskId, targetPersonId } },
+      createTaskTarget: { __args: { data: { id, taskId } }, id: true },
+    });
+  } else if (existing.deletedAt) {
+    await client.mutation({
+      restoreTaskTargets: { __args: { filter }, id: true },
+    });
+  }
+  if (existing?.targetPersonId !== targetPersonId) {
+    await client.mutation({
+      updateTaskTargets: {
+        __args: { filter, data: { targetPersonId } },
         id: true,
       },
-    });
-    return;
-  }
-  if (existing.deletedAt) {
-    await client.mutation({ restoreTaskTarget: { __args: { id }, id: true } });
-  }
-  if (
-    existing.targetPersonId !== targetPersonId &&
-    (!existing.deletedAt || (await isOpen()))
-  ) {
-    await client.mutation({
-      updateTaskTarget: { __args: { id, data: { targetPersonId } }, id: true },
     });
   }
 };
@@ -229,6 +223,12 @@ export const reconcile = async (client: Client, now = new Date()) => {
       .map((task) => [task.importantDateKey, task]),
   );
 
+  const candidates = new Set(
+    [...managed.values()]
+      .filter((task) => !task.deletedAt && OPEN.includes(task.status))
+      .map((task) => task.importantDateKey),
+  );
+
   // Keep one failed write from blocking unrelated reminders and cleanup.
   let firstFailure: unknown;
   const attempt = async (write: () => Promise<void>) => {
@@ -254,32 +254,30 @@ export const reconcile = async (client: Client, now = new Date()) => {
         });
       });
     }
-    if (remind && nextOccurrence) {
-      const key = `${date.id}/${nextOccurrence}`;
-      await attempt(() =>
-        ensureReminder(client, date, nextOccurrence, managed.get(key)),
-      );
-      managed.delete(key);
-    }
+    if (remind && nextOccurrence)
+      candidates.add(`${date.id}/${nextOccurrence}`);
   }
 
-  for (const task of managed.values()) {
-    if (task.deletedAt || !OPEN.includes(task.status)) continue;
-    const [sourceId, day] = task.importantDateKey.split('/');
+  for (const key of candidates) {
+    const task = managed.get(key);
+    if (task && !OPEN.includes(task.status)) continue;
+    const [sourceId, day] = key.split('/');
     await attempt(async () => {
-      // A concurrent run may have created a valid reminder after our date scan.
+      // Both scans can race with edits. Recheck opt-in, owner and Person
+      // before creating or retiring anything, including overdue follow-ups.
       const [source] = await listDates(client, sourceId);
       if (source) {
-        // Midnight alone must not retire an unfinished follow-up.
         const current = projectDate(source, day < today ? day : today);
         if (current.remind && current.nextOccurrence === day) {
           await ensureReminder(client, source, day, task);
           return;
         }
       }
-      await client.mutation({
-        deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
-      });
+      if (task && !task.deletedAt) {
+        await client.mutation({
+          deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
+        });
+      }
     });
   }
   if (firstFailure) throw firstFailure;

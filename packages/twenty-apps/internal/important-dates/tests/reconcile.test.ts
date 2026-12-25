@@ -26,6 +26,11 @@ type Operation = Record<
       data: RecordData;
       filter: {
         id: { eq: string };
+        task: {
+          id: { eq: string };
+          status: { in: string[] };
+          importantDateKey: { eq: string };
+        };
         status: { in: string[] };
         importantDateKey: { eq: string };
       };
@@ -53,6 +58,9 @@ const workspace = () => {
           pageInfo: { hasNextPage: false, endCursor: null },
         },
       };
+    }
+    if (name === 'importantDates' && args.filter && faults.delete('optOut')) {
+      dates[0].reminderDays = null;
     }
     if (name === 'taskTargets' && faults.delete('completeDuringSync')) {
       for (const task of tasks.values()) task.status = 'DONE';
@@ -108,9 +116,19 @@ const workspace = () => {
       table.set(data.id!, { ...data, deletedAt: null });
       return;
     }
-    if (name.endsWith('TaskTarget')) {
-      const target = targets.get(id!)!;
-      Object.assign(target, data, { deletedAt: null });
+    if (name.endsWith('TaskTargets')) {
+      const target = targets.get(filter.id.eq)!;
+      const parent = tasks.get(target.taskId!)!;
+      if (faults.delete('completeBeforeWrite')) parent.status = 'DONE';
+      if (
+        parent.id !== filter.task.id.eq ||
+        parent.importantDateKey !== filter.task.importantDateKey.eq ||
+        !filter.task.status.in.includes(parent.status!) ||
+        parent.deletedAt
+      )
+        return;
+      if (name === 'restoreTaskTargets') target.deletedAt = null;
+      else if (!target.deletedAt) Object.assign(target, data);
       return;
     }
     const task = tasks.get(filter.id.eq)!;
@@ -265,17 +283,42 @@ test('cleanup rechecks a source missing from an older run before deleting its ne
   assert.equal([...tasks.values()][0].deletedAt, null);
 });
 
-test('completion during sync protects a Person link from reassignment, restoration or creation', async () => {
-  for (const state of ['linked', 'deleted', 'missing']) {
-    const { run, dates, faults, targets, writes } = workspace();
+test('a concurrent opt-out blocks creation and restoration from stale scans', async () => {
+  for (const restore of [false, true]) {
+    const { run, dates, tasks, faults } = workspace();
+    if (restore) {
+      await run();
+      dates[0].reminderDays = null;
+      await run();
+      dates[0].reminderDays = 2;
+    }
+    faults.add('optOut');
     await run();
-    dates[0].person.id = 'other';
-    const [target] = [...targets.values()];
-    if (state === 'deleted') target.deletedAt = 'deleted';
-    if (state === 'missing') targets.clear();
-    writes.length = 0;
-    faults.add('completeDuringSync');
-    await run();
-    assert.deepEqual(writes, []);
+    assert.ok([...tasks.values()].every((task) => task.deletedAt));
   }
 });
+
+for (const timing of ['completeDuringSync', 'completeBeforeWrite']) {
+  test(
+    timing +
+      ' protects Person links from reassignment, restoration or creation',
+    async () => {
+      for (const state of ['linked', 'deleted', 'missing']) {
+        const { run, dates, targets, faults } = workspace();
+        await run();
+        dates[0].person.id = 'other';
+        const [target] = [...targets.values()];
+        if (state === 'deleted') target.deletedAt = 'deleted';
+        if (state === 'missing') targets.clear();
+        faults.add(timing);
+        await run();
+        const [after] = [...targets.values()];
+        assert.equal(
+          after?.targetPersonId,
+          state === 'missing' ? undefined : 'person',
+        );
+        if (state === 'deleted') assert.ok(after.deletedAt);
+      }
+    },
+  );
+}
