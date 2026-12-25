@@ -235,7 +235,13 @@ test('retry repairs a partial write and a missing target', async () => {
   const { run, tasks, targets, faults } = workspace();
   faults.add('createTaskTarget');
   await assert.rejects(run(), /createTaskTarget/);
+  const [partial] = [...tasks.values()];
+  assert.equal(partial.assigneeId, null);
+  faults.add('updateTaskTargets');
+  await assert.rejects(run(), /updateTaskTargets/);
+  assert.equal(partial.assigneeId, null);
   await run();
+  assert.equal(partial.assigneeId, 'owner');
   assert.equal(tasks.size, 1);
   const [target] = [...targets.values()];
   target.deletedAt = 'deleted';

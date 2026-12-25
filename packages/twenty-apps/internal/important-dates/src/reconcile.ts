@@ -180,7 +180,9 @@ const ensureReminder = async (
   const dueAt = `${day}T12:00:00.000Z`;
   const assigneeId = date.owner.id;
 
+  const filter = openTaskFilter({ id, importantDateKey });
   if (!existing) {
+    // Link first so a partial write never delivers an unlinked task to the owner.
     await client.mutation({
       createTask: {
         __args: {
@@ -188,33 +190,29 @@ const ensureReminder = async (
             id,
             importantDateKey,
             title: 'Important date',
-            dueAt,
-            assigneeId,
+            assigneeId: null,
             status: 'TODO',
           },
         },
         id: true,
       },
     });
-  } else {
-    if (!OPEN.includes(existing.status)) return;
-    const filter = openTaskFilter(existing);
-    if (existing.deletedAt) {
-      await client.mutation({ restoreTasks: { __args: { filter }, id: true } });
-    }
-    if (
-      Date.parse(existing.dueAt ?? '') !== Date.parse(dueAt) ||
-      existing.assigneeId !== assigneeId
-    ) {
-      await client.mutation({
-        updateTasks: {
-          __args: { filter, data: { dueAt, assigneeId } },
-          id: true,
-        },
-      });
-    }
+  } else if (existing.deletedAt) {
+    await client.mutation({ restoreTasks: { __args: { filter }, id: true } });
   }
   await ensureTarget(client, id, importantDateKey, date.person.id);
+  if (
+    !existing ||
+    Date.parse(existing.dueAt ?? '') !== Date.parse(dueAt) ||
+    existing.assigneeId !== assigneeId
+  ) {
+    await client.mutation({
+      updateTasks: {
+        __args: { filter, data: { dueAt, assigneeId } },
+        id: true,
+      },
+    });
+  }
 };
 
 const match = <TValue>(value: TValue | null) =>
