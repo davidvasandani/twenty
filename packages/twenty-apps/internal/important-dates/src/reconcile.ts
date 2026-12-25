@@ -239,6 +239,22 @@ const ensureReminder = async (
       },
     });
   } else if (existing.deletedAt) {
+    // Twenty restores every target with its Task. Empty our retired slot
+    // first so a manually re-linked Person cannot collide with it.
+    await client.mutation({
+      updateTaskTargets: {
+        __args: {
+          filter: {
+            id: { eq: uuid('person', id) },
+            taskId: { eq: id },
+            deletedAt: { is: 'NOT_NULL' },
+            task: { ...filter, deletedAt: { is: 'NOT_NULL' } },
+          },
+          data: { targetPersonId: null },
+        },
+        id: true,
+      },
+    });
     await client.mutation({ restoreTasks: { __args: { filter }, id: true } });
   }
   await ensureTarget(client, id, importantDateKey, date.person.id);

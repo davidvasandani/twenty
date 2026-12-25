@@ -41,6 +41,7 @@ type Operation = Record<
         taskId: { eq: string };
         targetPersonId: { eq: string };
         task: PendingFilter & {
+          deletedAt: { is: string };
           id: { eq: string };
           importantDateKey: { eq: string };
         };
@@ -140,14 +141,15 @@ const workspace = () => {
       return;
     }
     if (name.endsWith('TaskTargets')) {
-      const target = targets.get(filter.id.eq)!;
+      const target = targets.get(filter.id.eq);
+      if (!target) return;
       const parent = tasks.get(target.taskId!)!;
       if (faults.delete('completeBeforeWrite')) parent.status = 'DONE';
       if (
         parent.id !== filter.task.id.eq ||
         parent.importantDateKey !== filter.task.importantDateKey.eq ||
         !matchesPending(filter.task, parent.status) ||
-        parent.deletedAt
+        (filter.task.deletedAt.is === 'NOT_NULL') !== Boolean(parent.deletedAt)
       )
         return;
       if ((filter.deletedAt.is === 'NOT_NULL') !== Boolean(target.deletedAt))
@@ -185,8 +187,15 @@ const workspace = () => {
     if (name === 'updateTasks') return Object.assign(task, data);
     assert.ok(['deleteTasks', 'restoreTasks'].includes(name));
     task.deletedAt = name === 'deleteTasks' ? 'deleted' : null;
+    const people = new Set<string>();
     for (const target of targets.values()) {
-      if (target.taskId === task.id) target.deletedAt = task.deletedAt;
+      if (target.taskId !== task.id) continue;
+      if (!task.deletedAt && target.targetPersonId) {
+        if (people.has(target.targetPersonId))
+          throw new Error('duplicate during Task restore');
+        people.add(target.targetPersonId);
+      }
+      target.deletedAt = task.deletedAt;
     }
   };
 
@@ -448,4 +457,22 @@ test('repoint a deleted target before restoring when the old Person was manually
   assert.equal(managed.targetPersonId, 'other');
   assert.equal(targets.get('manual')!.targetPersonId, 'person');
   assert.equal(targets.size, 2);
+});
+
+test('parent restoration preserves manual relinking across opt-out and re-enable', async () => {
+  const { run, dates, targets, tasks } = workspace();
+  await run();
+  const [managed] = [...targets.values()];
+  managed.deletedAt = 'deleted';
+  targets.set('manual', { ...managed, id: 'manual', deletedAt: null });
+  dates[0].reminderDays = null;
+  await run();
+  dates[0].reminderDays = 2;
+  dates[0].person.id = 'other';
+  await run();
+  await run();
+  assert.equal(tasks.size, 1);
+  assert.equal(managed.targetPersonId, 'other');
+  assert.equal(targets.get('manual')!.targetPersonId, 'person');
+  assert.ok([...targets.values()].every((target) => !target.deletedAt));
 });
