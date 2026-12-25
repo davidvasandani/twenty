@@ -29,8 +29,10 @@ export default defineApplicationRole({
       objects.task.universalIdentifier,
       objects.taskTarget.universalIdentifier,
     ].includes(objectUniversalIdentifier),
+    // Twenty checks soft-delete permission for restore operations too.
     canSoftDeleteObjectRecords:
-      objectUniversalIdentifier === objects.task.universalIdentifier,
+      objectUniversalIdentifier === objects.task.universalIdentifier ||
+      objectUniversalIdentifier === objects.taskTarget.universalIdentifier,
     canDestroyObjectRecords: false,
   })),
 });

@@ -200,22 +200,36 @@ export const reconcile = async (client: Client, now = new Date()) => {
   );
   const sources = new Map(dates.map((date) => [date.id, date]));
 
+  // Keep one failed write from blocking unrelated reminders and cleanup.
+  let firstFailure: unknown;
+  const attempt = async (write: () => Promise<void>) => {
+    try {
+      await write();
+    } catch (error) {
+      firstFailure ??= error;
+    }
+  };
+
   for (const date of dates) {
     const { nextOccurrence, inputIssue, remind } = projectDate(date, today);
     if (
       date.nextOccurrence !== nextOccurrence ||
       (date.inputIssue ?? '') !== inputIssue
     ) {
-      await client.mutation({
-        updateImportantDate: {
-          __args: { id: date.id, data: { nextOccurrence, inputIssue } },
-          id: true,
-        },
+      await attempt(async () => {
+        await client.mutation({
+          updateImportantDate: {
+            __args: { id: date.id, data: { nextOccurrence, inputIssue } },
+            id: true,
+          },
+        });
       });
     }
     if (remind && nextOccurrence) {
       const key = `${date.id}/${nextOccurrence}`;
-      await ensureReminder(client, date, nextOccurrence, managed.get(key));
+      await attempt(() =>
+        ensureReminder(client, date, nextOccurrence, managed.get(key)),
+      );
       managed.delete(key);
     }
   }
@@ -228,12 +242,15 @@ export const reconcile = async (client: Client, now = new Date()) => {
     if (source && day < today) {
       const original = projectDate(source, day);
       if (original.remind && original.nextOccurrence === day) {
-        await ensureReminder(client, source, day, task);
+        await attempt(() => ensureReminder(client, source, day, task));
         continue;
       }
     }
-    await client.mutation({
-      deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
+    await attempt(async () => {
+      await client.mutation({
+        deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
+      });
     });
   }
+  if (firstFailure) throw firstFailure;
 };

@@ -25,7 +25,7 @@ twenty app install --remote family
 
 Use workspace roles to grant the intended members access to People, Important Dates, Tasks and their relation fields. Grant date editing only to members trusted to schedule and reassign tasks. The app does not change member permissions. If the Person layout has a fixed field list, add **Important Dates** to its Fields widget. Keep Notes in place.
 
-Important Dates and Tasks have separate access rules. A reader of a task can see its due date, assignee, reference and permitted Person link. Align those roles and any record restrictions with the household before entering private data. The automation role reads People and workspace members, updates dates, manages Tasks and links, and can soft-delete Tasks. It has no Notes or settings grant. Tasks use a generic title so a private occasion and original birth year stay on the date.
+Important Dates and Tasks have separate access rules. A reader of a task can see its due date, assignee, reference and permitted Person link. Align those roles and any record restrictions with the household before entering private data. The automation role reads People and workspace members, updates dates, manages Tasks and links, and can soft-delete and restore Tasks and their Person links. It has no Notes or settings grant. Tasks use a generic title so a private occasion and original birth year stay on the date.
 
 ## Operation and verification
 

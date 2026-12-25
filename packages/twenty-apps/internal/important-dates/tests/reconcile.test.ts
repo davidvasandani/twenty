@@ -215,3 +215,21 @@ test('overlapping creates use the same primary key and converge on retry', async
   assert.equal(tasks.size, 1);
   assert.equal(targets.size, 1);
 });
+
+test('a failed task write reports the error while other dates and stale tasks still reconcile', async () => {
+  const { run, dates, tasks, faults } = workspace();
+  await run();
+  const [obsolete] = [...tasks.values()];
+  dates.splice(
+    0,
+    1,
+    { ...source(), id: 'first' },
+    { ...source(), id: 'second' },
+  );
+  faults.add('createTask');
+  await assert.rejects(run(), /createTask/);
+  assert.ok(obsolete.deletedAt);
+  assert.equal(tasks.size, 2);
+  await run();
+  assert.equal(tasks.size, 3);
+});

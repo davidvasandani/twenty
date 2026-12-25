@@ -76,7 +76,7 @@ test('only automation can use the role, with no Notes or contact writes', () => 
     entries
       .filter((entry) => entry.canSoftDeleteObjectRecords)
       .map((entry) => entry.objectUniversalIdentifier),
-    [objects.task.universalIdentifier],
+    [objects.task.universalIdentifier, objects.taskTarget.universalIdentifier],
   );
   assert.ok(
     !entries.some(
