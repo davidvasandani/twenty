@@ -48,11 +48,16 @@ const readAll = async <TRecord>(
   }
 };
 
-const listDates = (client: Client) =>
+const listDates = (client: Client, id?: string) =>
   readAll<ImportantDate>(async (after) => {
     const { importantDates } = await client.query({
       importantDates: {
-        __args: { first: 100, after, orderBy: [{ id: 'AscNullsLast' }] },
+        __args: {
+          first: 100,
+          after,
+          orderBy: [{ id: 'AscNullsLast' }],
+          ...(id ? { filter: { id: { eq: id } } } : {}),
+        },
         edges: {
           node: {
             id: true,
@@ -97,7 +102,7 @@ const listTasks = (client: Client) =>
     return tasks;
   });
 
-const openTaskFilter = (task: Task) => ({
+const openTaskFilter = (task: Pick<Task, 'id' | 'importantDateKey'>) => ({
   id: { eq: task.id },
   importantDateKey: { eq: task.importantDateKey },
   status: { in: OPEN },
@@ -106,6 +111,7 @@ const openTaskFilter = (task: Task) => ({
 const ensureTarget = async (
   client: Client,
   taskId: string,
+  importantDateKey: string,
   targetPersonId: string,
 ) => {
   const id = uuid('person', taskId);
@@ -116,6 +122,29 @@ const ensureTarget = async (
     },
   });
   const existing = taskTargets.edges[0]?.node;
+  if (existing && existing.taskId !== taskId)
+    throw new Error('Unexpected reminder target owner');
+  if (
+    existing &&
+    !existing.deletedAt &&
+    existing.targetPersonId === targetPersonId
+  )
+    return;
+
+  // A member can finish the task between the initial scan and a link repair.
+  const isOpen = async () => {
+    const { tasks } = await client.query({
+      tasks: {
+        __args: {
+          first: 1,
+          filter: openTaskFilter({ id: taskId, importantDateKey }),
+        },
+        edges: { node: { id: true } },
+      },
+    });
+    return tasks.edges.length === 1;
+  };
+  if (!(await isOpen())) return;
   if (!existing) {
     await client.mutation({
       createTaskTarget: {
@@ -125,12 +154,13 @@ const ensureTarget = async (
     });
     return;
   }
-  if (existing.taskId !== taskId)
-    throw new Error('Unexpected reminder target owner');
   if (existing.deletedAt) {
     await client.mutation({ restoreTaskTarget: { __args: { id }, id: true } });
   }
-  if (existing.targetPersonId !== targetPersonId) {
+  if (
+    existing.targetPersonId !== targetPersonId &&
+    (!existing.deletedAt || (await isOpen()))
+  ) {
     await client.mutation({
       updateTaskTarget: { __args: { id, data: { targetPersonId } }, id: true },
     });
@@ -183,7 +213,7 @@ const ensureReminder = async (
       });
     }
   }
-  await ensureTarget(client, id, date.person.id);
+  await ensureTarget(client, id, importantDateKey, date.person.id);
 };
 
 export const reconcile = async (client: Client, now = new Date()) => {
@@ -198,7 +228,6 @@ export const reconcile = async (client: Client, now = new Date()) => {
       .filter((task) => task.id === uuid(task.importantDateKey, TASK_NAMESPACE))
       .map((task) => [task.importantDateKey, task]),
   );
-  const sources = new Map(dates.map((date) => [date.id, date]));
 
   // Keep one failed write from blocking unrelated reminders and cleanup.
   let firstFailure: unknown;
@@ -237,16 +266,17 @@ export const reconcile = async (client: Client, now = new Date()) => {
   for (const task of managed.values()) {
     if (task.deletedAt || !OPEN.includes(task.status)) continue;
     const [sourceId, day] = task.importantDateKey.split('/');
-    const source = sources.get(sourceId);
-    // A day rolling over does not complete someone's unfinished follow-up.
-    if (source && day < today) {
-      const original = projectDate(source, day);
-      if (original.remind && original.nextOccurrence === day) {
-        await attempt(() => ensureReminder(client, source, day, task));
-        continue;
-      }
-    }
     await attempt(async () => {
+      // A concurrent run may have created a valid reminder after our date scan.
+      const [source] = await listDates(client, sourceId);
+      if (source) {
+        // Midnight alone must not retire an unfinished follow-up.
+        const current = projectDate(source, day < today ? day : today);
+        if (current.remind && current.nextOccurrence === day) {
+          await ensureReminder(client, source, day, task);
+          return;
+        }
+      }
       await client.mutation({
         deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
       });

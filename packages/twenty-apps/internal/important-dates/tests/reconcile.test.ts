@@ -42,11 +42,33 @@ const workspace = () => {
 
   const query = async (request: Operation) => {
     const [name, { __args: args }] = Object.entries(request)[0];
+    if (
+      name === 'importantDates' &&
+      !args.filter &&
+      faults.delete('staleDateScan')
+    ) {
+      return {
+        importantDates: {
+          edges: [],
+          pageInfo: { hasNextPage: false, endCursor: null },
+        },
+      };
+    }
+    if (name === 'taskTargets' && faults.delete('completeDuringSync')) {
+      for (const task of tasks.values()) task.status = 'DONE';
+    }
     const records =
       name === 'importantDates'
-        ? dates
+        ? dates.filter((date) => !args.filter || date.id === args.filter.id.eq)
         : name === 'tasks'
-          ? [...tasks.values()]
+          ? [...tasks.values()].filter(
+              (task) =>
+                !args.filter.id ||
+                (task.id === args.filter.id.eq &&
+                  !task.deletedAt &&
+                  args.filter.status.in.includes(task.status!) &&
+                  args.filter.importantDateKey.eq === task.importantDateKey),
+            )
           : [...targets.values()].filter(
               (target) => target.id === args.filter.id.eq,
             );
@@ -232,4 +254,28 @@ test('a failed task write reports the error while other dates and stale tasks st
   assert.equal(tasks.size, 2);
   await run();
   assert.equal(tasks.size, 3);
+});
+
+test('cleanup rechecks a source missing from an older run before deleting its new reminder', async () => {
+  const { run, faults, tasks, writes } = workspace();
+  await run();
+  faults.add('staleDateScan');
+  await run();
+  assert.ok(!writes.includes('deleteTasks'));
+  assert.equal([...tasks.values()][0].deletedAt, null);
+});
+
+test('completion during sync protects a Person link from reassignment, restoration or creation', async () => {
+  for (const state of ['linked', 'deleted', 'missing']) {
+    const { run, dates, faults, targets, writes } = workspace();
+    await run();
+    dates[0].person.id = 'other';
+    const [target] = [...targets.values()];
+    if (state === 'deleted') target.deletedAt = 'deleted';
+    if (state === 'missing') targets.clear();
+    writes.length = 0;
+    faults.add('completeDuringSync');
+    await run();
+    assert.deepEqual(writes, []);
+  }
 });

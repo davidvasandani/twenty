@@ -54,17 +54,25 @@ test('Upcoming excludes missing days, orders by occurrence and includes Person a
 });
 
 test('only automation can use the role, with no Notes or contact writes', () => {
-  const permissions = role.config;
-  assert.equal(permissions.canReadAllObjectRecords, false);
-  assert.equal(permissions.canUpdateAllObjectRecords, false);
-  assert.equal(permissions.canSoftDeleteAllObjectRecords, false);
-  assert.equal(permissions.canDestroyAllObjectRecords, false);
-  assert.equal(permissions.canBeAssignedToUsers, false);
-  assert.equal(permissions.canBeAssignedToApiKeys, false);
-  const entries = permissions.objectPermissions ?? [];
+  assert.equal(role.config.canBeAssignedToUsers, false);
+  assert.equal(role.config.canBeAssignedToApiKeys, false);
+  const permissions = role.config.recordsPermissions;
+  assert.ok(permissions);
+  assert.equal(permissions.canCreateAllRecords, false);
+  assert.equal(permissions.canReadAllRecords, false);
+  assert.equal(permissions.canUpdateAllRecords, false);
+  assert.equal(permissions.canSoftDeleteAllRecords, false);
+  assert.equal(permissions.canDestroyAllRecords, false);
+  const entries = permissions.objects ?? [];
   assert.deepEqual(
     entries
-      .filter((entry) => entry.canUpdateObjectRecords)
+      .filter((entry) => entry.canCreateAllRecords ?? entry.canUpdateAllRecords)
+      .map((entry) => entry.objectUniversalIdentifier),
+    [objects.task.universalIdentifier, objects.taskTarget.universalIdentifier],
+  );
+  assert.deepEqual(
+    entries
+      .filter((entry) => entry.canUpdateAllRecords)
       .map((entry) => entry.objectUniversalIdentifier),
     [
       IMPORTANT_DATE,
@@ -74,7 +82,7 @@ test('only automation can use the role, with no Notes or contact writes', () => 
   );
   assert.deepEqual(
     entries
-      .filter((entry) => entry.canSoftDeleteObjectRecords)
+      .filter((entry) => entry.canSoftDeleteAllRecords)
       .map((entry) => entry.objectUniversalIdentifier),
     [objects.task.universalIdentifier, objects.taskTarget.universalIdentifier],
   );
@@ -82,7 +90,7 @@ test('only automation can use the role, with no Notes or contact writes', () => 
     !entries.some(
       (entry) =>
         entry.objectUniversalIdentifier === objects.note.universalIdentifier ||
-        entry.canDestroyObjectRecords,
+        entry.canDestroyAllRecords,
     ),
   );
 });
