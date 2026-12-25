@@ -6,6 +6,8 @@ import { projectDate, type DateInput } from './calendar.ts';
 type Client = Pick<CoreApiClient, 'query' | 'mutation'>;
 type ImportantDate = DateInput & {
   id: string;
+  personId: string | null;
+  ownerId: string | null;
   nextOccurrence: string | null;
   inputIssue: string | null;
 };
@@ -64,6 +66,8 @@ const listDates = (client: Client, id?: string) =>
             calendarDay: true,
             annual: true,
             reminderDays: true,
+            personId: true,
+            ownerId: true,
             person: { id: true },
             owner: { id: true },
             nextOccurrence: true,
@@ -76,7 +80,7 @@ const listDates = (client: Client, id?: string) =>
     return importantDates;
   });
 
-const listTasks = (client: Client) =>
+const listTasks = (client: Client, key?: string) =>
   readAll<Task>(async (after) => {
     const { tasks } = await client.query({
       tasks: {
@@ -84,7 +88,10 @@ const listTasks = (client: Client) =>
           first: 100,
           after,
           orderBy: [{ id: 'AscNullsLast' }],
-          filter: { importantDateKey: { like: '%/%' }, ...WITH_DELETED },
+          filter: {
+            importantDateKey: key ? { eq: key } : { like: '%/%' },
+            ...WITH_DELETED,
+          },
         },
         edges: {
           node: {
@@ -210,6 +217,68 @@ const ensureReminder = async (
   await ensureTarget(client, id, importantDateKey, date.person.id);
 };
 
+const match = <TValue>(value: TValue | null) =>
+  value === null ? { is: 'NULL' as const } : { eq: value };
+
+const projectionFilter = (date: ImportantDate) => ({
+  id: { eq: date.id },
+  calendarDay: match(date.calendarDay),
+  annual: match(date.annual),
+  reminderDays: match(date.reminderDays),
+  personId: match(date.personId),
+  ownerId: match(date.ownerId),
+  nextOccurrence: match(date.nextOccurrence),
+});
+
+const reminderFor = (
+  source: ImportantDate | undefined,
+  day: string,
+  today: string,
+) => {
+  if (!source) return;
+  // Midnight alone must not retire an unfinished follow-up.
+  const projection = projectDate(source, day < today ? day : today);
+  if (projection.remind && projection.nextOccurrence === day) return source;
+};
+
+const reconcileCandidate = async (
+  client: Client,
+  key: string,
+  today: string,
+  initial?: Task,
+) => {
+  const [sourceId, day] = key.split('/');
+  let task = initial;
+  let [source] = await listDates(client, sourceId);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (task && !OPEN.includes(task.status)) return;
+    const desired = reminderFor(source, day, today);
+    if (desired) {
+      await ensureReminder(client, desired, day, task);
+    } else if (task && !task.deletedAt) {
+      await client.mutation({
+        deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
+      });
+    } else {
+      return;
+    }
+
+    // Task writes cannot lock the source. Repair a racing edit immediately,
+    // including a re-enabled reminder just before the UTC day rolls over.
+    [source] = await listDates(client, sourceId);
+    const latest = reminderFor(source, day, today);
+    if (
+      desired?.person?.id === latest?.person?.id &&
+      desired?.owner?.id === latest?.owner?.id
+    )
+      return;
+    task = (await listTasks(client, key)).find(
+      (item) => item.id === uuid(key, TASK_NAMESPACE),
+    );
+  }
+  throw new Error('Reminder changed repeatedly during reconciliation');
+};
+
 export const reconcile = async (client: Client, now = new Date()) => {
   const today = now.toISOString().slice(0, 10);
   // Finish both reads before cleanup. An incomplete page must never imply deletion.
@@ -247,8 +316,11 @@ export const reconcile = async (client: Client, now = new Date()) => {
     ) {
       await attempt(async () => {
         await client.mutation({
-          updateImportantDate: {
-            __args: { id: date.id, data: { nextOccurrence, inputIssue } },
+          updateImportantDates: {
+            __args: {
+              filter: projectionFilter(date),
+              data: { nextOccurrence, inputIssue },
+            },
             id: true,
           },
         });
@@ -259,26 +331,9 @@ export const reconcile = async (client: Client, now = new Date()) => {
   }
 
   for (const key of candidates) {
-    const task = managed.get(key);
-    if (task && !OPEN.includes(task.status)) continue;
-    const [sourceId, day] = key.split('/');
-    await attempt(async () => {
-      // Both scans can race with edits. Recheck opt-in, owner and Person
-      // before creating or retiring anything, including overdue follow-ups.
-      const [source] = await listDates(client, sourceId);
-      if (source) {
-        const current = projectDate(source, day < today ? day : today);
-        if (current.remind && current.nextOccurrence === day) {
-          await ensureReminder(client, source, day, task);
-          return;
-        }
-      }
-      if (task && !task.deletedAt) {
-        await client.mutation({
-          deleteTasks: { __args: { filter: openTaskFilter(task) }, id: true },
-        });
-      }
-    });
+    await attempt(() =>
+      reconcileCandidate(client, key, today, managed.get(key)),
+    );
   }
   if (firstFailure) throw firstFailure;
 };

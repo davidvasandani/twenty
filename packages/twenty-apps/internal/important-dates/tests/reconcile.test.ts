@@ -7,12 +7,14 @@ const today = new Date('2027-01-01T23:59:59Z');
 
 const source = () => ({
   id: 'birthday',
+  personId: 'person',
+  ownerId: 'owner',
   person: { id: 'person' },
   owner: { id: 'owner' },
   calendarDay: '01-03',
   annual: true,
   reminderDays: 2 as number | null,
-  nextOccurrence: null,
+  nextOccurrence: null as string | null,
   inputIssue: '',
 });
 
@@ -26,6 +28,7 @@ type Operation = Record<
       data: RecordData;
       filter: {
         id: { eq: string };
+        calendarDay: { eq: string };
         task: {
           id: { eq: string };
           status: { in: string[] };
@@ -104,12 +107,19 @@ const workspace = () => {
     ] = Object.entries(request)[0];
     writes.push(name);
     if (faults.delete(name)) throw new Error(name);
-    if (name === 'updateImportantDate') {
-      return Object.assign(
-        dates.find((date) => date.id === id)!,
-        data,
-      );
+    if (name === 'updateImportantDates') {
+      const date = dates.find((date) => date.id === filter.id.eq)!;
+      if (faults.delete('editBeforeProjection')) {
+        date.calendarDay = '01-06';
+        date.nextOccurrence = '2027-01-06';
+      }
+      if (filter.calendarDay.eq === date.calendarDay) Object.assign(date, data);
+      return;
     }
+    if (name === 'deleteTasks' && faults.delete('reEnable'))
+      dates[0].reminderDays = 2;
+    if (name === 'createTask' && faults.delete('disableDuringCreate'))
+      dates[0].reminderDays = null;
     if (name === 'createTask' || name === 'createTaskTarget') {
       const table = name === 'createTask' ? tasks : targets;
       if (table.has(data.id!)) throw new Error('duplicate primary key');
@@ -322,3 +332,29 @@ for (const timing of ['completeDuringSync', 'completeBeforeWrite']) {
     },
   );
 }
+
+test('an older projection cannot overwrite a newly edited day', async () => {
+  const { run, dates, tasks, faults } = workspace();
+  faults.add('editBeforeProjection');
+  await run();
+  assert.equal(dates[0].nextOccurrence, '2027-01-06');
+  assert.equal(tasks.size, 0);
+});
+
+test('re-enable during cleanup restores the same task before midnight', async () => {
+  const { run, dates, tasks, faults } = workspace();
+  dates[0].calendarDay = '01-01';
+  await run();
+  dates[0].reminderDays = null;
+  faults.add('reEnable');
+  await run();
+  assert.equal(tasks.size, 1);
+  assert.equal([...tasks.values()][0].deletedAt, null);
+});
+
+test('opt-out during insertion immediately retires the stale reminder', async () => {
+  const { run, tasks, faults } = workspace();
+  faults.add('disableDuringCreate');
+  await run();
+  assert.ok([...tasks.values()][0].deletedAt);
+});
