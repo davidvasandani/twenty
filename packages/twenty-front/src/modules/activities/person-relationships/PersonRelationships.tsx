@@ -237,7 +237,7 @@ const Relationships = ({ workspaceId, personId }: RelationshipsProps) => {
         if (selected) {
           const [other] = candidates;
           if (
-            !other ||
+            !isDefined(other) ||
             other.id !== selected.id ||
             other.identity !== selected.identity
           ) {
