@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { LifeEvents } from '@/activities/life-events/LifeEvents';
 import { PersonGifts } from '@/activities/person-gifts/PersonGifts';
+import { PersonRelationships } from '@/activities/person-relationships/PersonRelationships';
 import { TimelineActivityContext } from '@/activities/timeline-activities/contexts/TimelineActivityContext';
 import { RecordShowCommandMenu } from '@/command-menu-item/components/RecordShowCommandMenu';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -145,7 +146,10 @@ export const RecordShowPageShell = ({
             }}
           >
             {showPersonDetails && !record?.deletedAt && (
-              <PersonGifts personId={objectRecordId} />
+              <>
+                <PersonRelationships personId={objectRecordId} />
+                <PersonGifts personId={objectRecordId} />
+              </>
             )}
             <PageLayoutRecordPageRenderer
               targetRecordIdentifier={{

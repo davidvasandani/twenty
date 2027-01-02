@@ -60,6 +60,11 @@ Use a workspace-scoped role for scheduled work. Grant only the object actions
 the job needs. Replays must preserve completed work and unrelated records.
 Test repeated execution and cleanup after source changes.
 
+### X. Person relationships require both endpoints
+Check current workspace read access to both People for disclosure. Check
+update access to all affected People for changes. Enforce link uniqueness
+across both perspectives, including concurrent submissions.
+
 ## Constraints
 - Follow the existing architecture and conventions of the repository.
 - Do not introduce new top-level dependencies without recording the reason in
@@ -69,4 +74,4 @@ Test repeated execution and cleanup after source changes.
 This constitution supersedes ad-hoc preferences. When a spec or plan conflicts
 with it, the constitution wins or the conflict is recorded as an open question.
 
-**Version**: 0.7.0
+**Version**: 0.8.0
