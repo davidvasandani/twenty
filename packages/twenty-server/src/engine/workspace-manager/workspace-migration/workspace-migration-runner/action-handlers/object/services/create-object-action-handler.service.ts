@@ -1,3 +1,4 @@
+import { createRelationshipTable } from 'src/engine/core-modules/person-relationships/create-relationship-table';
 import { Injectable } from '@nestjs/common';
 
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -224,6 +225,14 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       tableName,
       columnDefinitions: tableSchema.columnDefinitions,
     });
+
+    if (tableName === 'person') {
+      await createRelationshipTable(
+        queryRunner,
+        schemaName,
+        this.workspaceSchemaManagerService.foreignKeyManager,
+      );
+    }
 
     for (const index of tableSchema.indexDefinitions) {
       if (!index.isUnique) {

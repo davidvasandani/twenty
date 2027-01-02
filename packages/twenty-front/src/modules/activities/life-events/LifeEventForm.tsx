@@ -63,7 +63,7 @@ export const useLifeEventLabels = () => {
 
 type PersonLinkProps = { id: string; name: string };
 
-const PersonLink = ({ id, name }: PersonLinkProps) => {
+export const PersonLink = ({ id, name }: PersonLinkProps) => {
   const { t } = useLingui();
 
   return (
@@ -84,12 +84,14 @@ const PersonLink = ({ id, name }: PersonLinkProps) => {
 };
 
 type ParticipantOptionsProps = {
+  loadPeople?: typeof loadParticipants;
   ids: string;
   busy: boolean;
   onSelect: (person: Participant) => void;
 };
 
-const ParticipantOptions = ({
+export const ParticipantOptions = ({
+  loadPeople = loadParticipants,
   ids,
   busy,
   onSelect,
@@ -102,7 +104,7 @@ const ParticipantOptions = ({
     const controller = new AbortController();
     const { signal } = controller;
     const load = async () => {
-      const matches = await loadParticipants(ids.split(','), signal).catch(
+      const matches = await loadPeople(ids.split(','), signal).catch(
         () => null,
       );
       if (!signal.aborted) {
@@ -112,10 +114,14 @@ const ParticipantOptions = ({
 
     void load();
     return () => controller.abort();
-  }, [ids]);
+  }, [ids, loadPeople]);
 
   if (!isDefined(people)) {
     return people === null ? t`Could not search people` : t`Searching…`;
+  }
+
+  if (people.length === 0 && loadPeople !== loadParticipants) {
+    return t`No other people found`;
   }
 
   return ids.split(',').map((id) => {
