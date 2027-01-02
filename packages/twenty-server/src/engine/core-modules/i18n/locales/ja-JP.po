@@ -20389,6 +20389,11 @@ msgstr "レコードが取り込まれ、働き方に合わせて整理されて
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "あなたのロールではこれらのレコードの一部を削除できないため、マージできません。"
 
+#. js-lingui-id: xPRccV
+#: src/engine/core-modules/person-relationships/merge-person-relationships.ts
+msgid "Your role cannot merge these records."
+msgstr ""
+
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
